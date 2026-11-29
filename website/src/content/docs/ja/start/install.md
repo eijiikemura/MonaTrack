@@ -19,7 +19,7 @@ OSとCPUアーキテクチャに合う配布物を選びます。開発機で生
 
 公開済みリリースがある場合は[GitHub Releases](https://github.com/eijiikemura/MonaTrack/releases)から入手し、実際のファイル名・検証状況をリリースノートで確認してください。Microsoft Storeからの導入は必須ではなく、掲載済みとは限りません。
 
-Windowsインストール版は通常ユーザーの`LocalAppData/Programs/MonaTrack`へ導入し、スタートメニューに追加します。ポータブル版はZIPを展開し`MonaTrack.exe`を起動します。どちらも設定・履歴はOS標準のユーザー保存先を使います。WebView2がない場合、インストール版はMicrosoftのbootstrapperを実行します（通信が必要）。ポータブル版では事前にWebView2を導入してください。アンインストール時も設定・履歴・資格情報は保持します。
+Windowsインストール版は通常ユーザーの`LocalAppData/Programs/MonaTrack`へ導入し、スタートメニューに追加します。ポータブル版はZIPを展開し`MonaTrack-GUI.exe`を起動します。どちらも設定・履歴はOS標準のユーザー保存先を使います。WebView2がない場合、インストール版はMicrosoftのbootstrapperを実行します（通信が必要）。ポータブル版では事前にWebView2を導入してください。アンインストール時も設定・履歴・資格情報は保持します。
 
 macOSは13以降のApple Silicon（arm64）のみです。アーカイブを展開し、`MonaTrack.app`をApplicationsへコピーします。Intel / Universal版はありません。現在はad-hoc署名でApple公証なし、Windows版もAuthenticode未署名です。
 

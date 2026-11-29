@@ -19,7 +19,7 @@ Choose an artifact for your operating system and CPU architecture. A local devel
 
 Use the project's [GitHub Releases page](https://github.com/eijiikemura/MonaTrack/releases) when releases are available. Read the release notes for actual asset names and verification status. A Microsoft Store listing is not required for using MonaTrack; do not assume a listing is already available.
 
-The Windows installer uses `LocalAppData/Programs/MonaTrack` without administrator privileges and adds a Start menu shortcut. For the portable build, extract the ZIP and run `MonaTrack.exe`. Both use the standard user settings/data directories. If WebView2 is missing, the installer runs Microsoft's bootstrapper (network access required); install WebView2 first when using the portable build. Uninstalling preserves settings, history and OS credential-store entries.
+The Windows installer uses `LocalAppData/Programs/MonaTrack` without administrator privileges and adds a Start menu shortcut. For the portable build, extract the ZIP and run `MonaTrack-GUI.exe`. Both use the standard user settings/data directories. If WebView2 is missing, the installer runs Microsoft's bootstrapper (network access required); install WebView2 first when using the portable build. Uninstalling preserves settings, history and OS credential-store entries.
 
 macOS requires version 13 or later and Apple Silicon arm64. Extract the archive and copy `MonaTrack.app` to Applications. Intel and Universal packages are not published. Currently macOS uses an ad-hoc signature without Apple notarization, and Windows is not Authenticode signed.
 

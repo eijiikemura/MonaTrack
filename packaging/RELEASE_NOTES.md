@@ -1,6 +1,6 @@
 MonaTrackの初回リリースです。SBOM生成・OSV.dev脆弱性診断、複数IT資産管理、対応ステータス、SMTP/Slack通知、日英GUI・CLIを提供します。
 
-- **Windows 11 x64:** `*-setup.exe` はユーザー単位のインストール版。`*-portable.zip` は展開して `MonaTrack.exe` を実行する版。両方にCLI `monatrack.exe` とライセンスを同梱。WebView2が必要です。インストーラーは未導入時にMicrosoftのbootstrapperを実行します（通信が必要）。
+- **Windows 11 x64:** `*-setup.exe` はユーザー単位のインストール版。`*-portable.zip` は展開して `MonaTrack-GUI.exe` を実行する版。両方にCLI `monatrack.exe` とライセンスを同梱。WebView2が必要です。インストーラーは未導入時にMicrosoftのbootstrapperを実行します（通信が必要）。
 - **macOS 13以降 / Apple Silicon arm64のみ:** `*-darwin-arm64.tar.gz` を展開し `MonaTrack.app` を使用。CLIも同梱。Intel / Universal版は配布しません。
 - **Linux x64 / arm64:** `*-cli.tar.gz` はWails/WebView依存なしのCLI。`*-linux-<arch>.tar.gz` はGUIとCLI。GUIにはGTK4 / WebKitGTK 6.0 / デスクトップセッションが必要です（Ubuntu 24.04等）。
 - **検証:** `SHA256SUMS` と各配布物のGitHub Artifact Attestationsを公開。例: `gh attestation verify MonaTrack-0.5.1-windows-amd64-setup.exe --repo eijiikemura/MonaTrack`。証明は生成元を確認するもので、WindowsのAuthenticode署名やAppleのDeveloper ID署名・公証とは異なります。

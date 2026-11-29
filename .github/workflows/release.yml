@@ -167,7 +167,7 @@ jobs:
           import os, pathlib, subprocess
           stage = pathlib.Path(os.environ['WORK'])
           binary = stage / ('monatrack.exe' if os.name == 'nt' else 'monatrack')
-          version = subprocess.check_output([str(binary.resolve()), 'version'], text=True)
+          version = subprocess.check_output([str(binary.resolve()), 'version'], text=True, timeout=60)
           if os.environ['RELEASE_TAG'][1:] not in version:
               raise SystemExit('Release binary version mismatch')
           print(version)

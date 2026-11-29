@@ -62,12 +62,12 @@ Section "MonaTrack" SEC_APP
   SetRegView 64
   SetOutPath "$INSTDIR"
   File /r "${STAGE}\*"
-  CreateShortcut "$SMPROGRAMS\MonaTrack.lnk" "$INSTDIR\MonaTrack.exe"
+  CreateShortcut "$SMPROGRAMS\MonaTrack.lnk" "$INSTDIR\MonaTrack-GUI.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "DisplayName" "MonaTrack"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "Publisher" "eiji ikemura"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "DisplayIcon" "$INSTDIR\MonaTrack.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "DisplayIcon" "$INSTDIR\MonaTrack-GUI.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonaTrack" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
 SectionEnd
@@ -75,7 +75,7 @@ Section "Uninstall"
   SetShellVarContext current
   SetRegView 64
   Delete "$SMPROGRAMS\MonaTrack.lnk"
-  Delete "$INSTDIR\MonaTrack.exe"
+  Delete "$INSTDIR\MonaTrack-GUI.exe"
   Delete "$INSTDIR\monatrack.exe"
   Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\README.md"
