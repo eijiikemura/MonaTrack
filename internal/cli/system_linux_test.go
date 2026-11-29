@@ -23,7 +23,7 @@ func (m *systemMock) Query(ctx context.Context, q osv.Query) ([]osv.Vulnerabilit
 	return []osv.Vulnerability{{ID: "GHSA-system-fixture", Summary: "local test fixture"}}, nil
 }
 
-// Executed inside disposable, non-root, offline Linux containers.
+// Uses the host's readable package databases and a mock vulnerability API.
 func TestNativeSystemWorkflow(t *testing.T) {
 	root := t.TempDir()
 	cfg := filepath.Join(root, "config.json")
@@ -34,12 +34,24 @@ func TestNativeSystemWorkflow(t *testing.T) {
 	var out, errOut bytes.Buffer
 	output := filepath.Join(root, "inventory.spdx.json")
 	code := Run(context.Background(), []string{"scan", "--system", "--output", output, "--register", "--config", cfg, "--json"}, &out, &errOut, nil)
-	if code != 0 {
+	// A runner may have multiple package managers but no readable RPM database.
+	// Partial inventory is valid here; it must remain visibly partial.
+	if code != 0 && code != 3 {
 		t.Fatalf("scan %d %s %s", code, &out, &errOut)
 	}
 	var scan map[string]any
 	if json.Unmarshal(out.Bytes(), &scan) != nil || scan["sbomId"] == "" {
 		t.Fatal(out.String())
+	}
+	coverage, ok := scan["coverage"].(map[string]any)
+	if !ok || coverage["unique_packages"].(float64) <= 0 {
+		t.Fatal("expected a non-empty host inventory", out.String())
+	}
+	if code == 3 {
+		issues, ok := coverage["issues"].([]any)
+		if !ok || len(issues) == 0 || coverage["status"] != "partial" {
+			t.Fatal("partial inventory must expose its collection issues", out.String())
+		}
 	}
 	t.Log("scan:", out.String())
 	out.Reset()

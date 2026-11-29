@@ -2,7 +2,7 @@
 
 <!-- Copyright 2026 eiji ikemura / SPDX-License-Identifier: Apache-2.0 -->
 
-`v0.5.0`のようなタグのpushで`.github/workflows/release.yml`を起動します。既存タグはworkflow_dispatchでも指定できます。公開済みreleaseの置換は拒否します。すべてのビルド・テスト・Attestations検証が成功してからdraft releaseへアップロードし、公開します。公開後は同じタグのオンラインマニュアルをGitHub Pagesへ反映します。
+`v0.5.1`のようなタグのpushで`.github/workflows/release.yml`を起動します。既存タグはworkflow_dispatchでも指定できます。公開済みreleaseの置換は拒否します。すべてのビルド・テスト・Attestations検証が成功してからdraft releaseへアップロードし、公開します。公開後は同じタグのオンラインマニュアルをGitHub Pagesへ反映します。
 
 | 対象 | 成果物 |
 | --- | --- |
@@ -17,8 +17,8 @@ macOSはarm64のみ。Intel / Universal配布は作成しません。現時点�
 GitHubのOIDCと`actions/attest`で、インストーラー・配布アーカイブの最終バイト列にbuild provenanceを付与します。SHA256SUMSにも証明を付けます。集約ジョブは証明を検証してからreleaseに添付し、証明作成/検証の失敗時は公開しません。証明はコードの無欠陥性・マルウェア不在を保証するものではありません。
 
 ```sh
-gh release download v0.5.0 --repo eijiikemura/MonaTrack
-gh attestation verify MonaTrack-0.5.0-windows-amd64-setup.exe --repo eijiikemura/MonaTrack --signer-workflow eijiikemura/MonaTrack/.github/workflows/release.yml
+gh release download v0.5.1 --repo eijiikemura/MonaTrack
+gh attestation verify MonaTrack-0.5.1-windows-amd64-setup.exe --repo eijiikemura/MonaTrack --signer-workflow eijiikemura/MonaTrack/.github/workflows/release.yml
 gh attestation verify SHA256SUMS --repo eijiikemura/MonaTrack
 sha256sum --check SHA256SUMS
 ```
@@ -27,9 +27,9 @@ sha256sum --check SHA256SUMS
 
 ```sh
 (cd gui/frontend && npm ci && npm run build)
-python3 scripts/build-release.py --version v0.5.0 --os darwin --arch arm64
+python3 scripts/build-release.py --version v0.5.1 --os darwin --arch arm64
 # Linux CLIのみはクロスビルドも可能
-python3 scripts/build-release.py --version v0.5.0 --os linux --arch arm64 --cli-only
+python3 scripts/build-release.py --version v0.5.1 --os linux --arch arm64 --cli-only
 ```
 
 出力は`dist/release/`、作業用ファイルは`dist/work/`。Git管理に含めません。配布版の表示バージョンはタグから`-X monatrack.Version`で設定します。Windows/macOSのOSメタデータにも同じ版を設定します。GUI素材・既存タスクや生成bindingsは書き換えません。
