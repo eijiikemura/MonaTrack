@@ -3,6 +3,7 @@
 name: Release MonaTrack
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -21,29 +22,36 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      ref: ${{ steps.tag.outputs.ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || github.ref_name }}
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
           persist-credentials: false
       - name: Validate release tag
         id: tag
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          VALIDATION_ONLY: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
         shell: bash
         run: |
           python3 - <<'PY'
           import os, re, subprocess
+          from pathlib import Path
+          validation = os.environ['VALIDATION_ONLY'] == 'true'
           tag = os.environ['RELEASE_TAG']
+          if validation:
+              tag = 'v' + re.search(r'var Version = \"([^\"]+)\"', Path('app.go').read_text()).group(1)
           if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', tag):
               raise SystemExit('Invalid release tag')
-          tagged = subprocess.check_output(['git', 'rev-parse', tag + '^{commit}'], text=True).strip()
           head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tagged = head if validation else subprocess.check_output(['git', 'rev-parse', tag + '^{commit}'], text=True).strip()
           if tagged != head:
               raise SystemExit('Release must build the tagged commit')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('tag=' + tag, file=output)
+              print('ref=' + head, file=output)
           PY
   check:
     needs: prepare
@@ -52,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.prepare.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
@@ -105,7 +113,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.prepare.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
@@ -165,6 +173,7 @@ jobs:
           print(version)
           PY
       - name: Attest exact release files
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-path: dist/release/*
@@ -175,6 +184,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   publish:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     needs: [prepare, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -187,7 +197,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.prepare.outputs.ref }}
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:

@@ -67,7 +67,9 @@ for rel,info in sorted(lock['packages'].items()):
 # Include the toolchain notices in the embedded distribution too.
 goroot=Path(subprocess.check_output(['go','env','GOROOT'],text=True).strip())
 for name in ('LICENSE','PATENTS'):
- if (goroot/name).exists():chunks.append(f'\n\n===== Go toolchain {name} =====\n'+(goroot/name).read_text())
+ source=next((p for p in (goroot/name,goroot.parent/name) if p.is_file()),None)
+ if source is None:raise RuntimeError(f'Missing Go toolchain notice: {name}')
+ chunks.append(f'\n\n===== Go toolchain {name} =====\n'+source.read_text())
 (GUI/'frontend/public/licenses.txt').write_text('\n'.join(chunks))
 header=f'''# GUI third-party notices
 

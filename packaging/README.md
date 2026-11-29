@@ -2,7 +2,7 @@
 
 <!-- Copyright 2026 eiji ikemura / SPDX-License-Identifier: Apache-2.0 -->
 
-`v0.5.1`のようなタグのpushで`.github/workflows/release.yml`を起動します。既存タグはworkflow_dispatchでも指定できます。公開済みreleaseの置換は拒否します。すべてのビルド・テスト・Attestations検証が成功してからdraft releaseへアップロードし、公開します。公開後は同じタグのオンラインマニュアルをGitHub Pagesへ反映します。
+mainへのpushでは公開を伴わない同じ配布ビルドの検証を行います。`v0.5.1`のようなタグのpushで`.github/workflows/release.yml`を起動します。既存タグはworkflow_dispatchでも指定できます。公開済みreleaseの置換は拒否します。すべてのビルド・テスト・Attestations検証が成功してからdraft releaseへアップロードし、公開します。公開後は同じタグのオンラインマニュアルをGitHub Pagesへ反映します。
 
 | 対象 | 成果物 |
 | --- | --- |
