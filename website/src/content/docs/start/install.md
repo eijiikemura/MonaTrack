@@ -26,7 +26,7 @@ macOS requires version 13 or later and Apple Silicon arm64. Extract the archive 
 Verify the exact downloaded archive or installer with GitHub Artifact Attestations. This establishes build provenance; it is distinct from Authenticode or Apple notarization.
 
 ```sh
-gh attestation verify MonaTrack-0.5.1-windows-amd64-setup.exe --repo eijiikemura/MonaTrack
+gh attestation verify MonaTrack-0.5.2-windows-amd64-setup.exe --repo eijiikemura/MonaTrack
 gh attestation verify SHA256SUMS --repo eijiikemura/MonaTrack
 ```
 
@@ -36,8 +36,8 @@ Download the matching `SHA256SUMS` alongside the artifact. Compare the file name
 
 ```sh
 # Linux: after confirming the checksum for the downloaded file
-sha256sum MonaTrack-0.5.1-linux-amd64-cli.tar.gz
-tar -xzf MonaTrack-0.5.1-linux-amd64-cli.tar.gz
+sha256sum MonaTrack-0.5.2-linux-amd64-cli.tar.gz
+tar -xzf MonaTrack-0.5.2-linux-amd64-cli.tar.gz
 chmod +x monatrack
 ./monatrack version
 ./monatrack doctor --json
@@ -45,8 +45,8 @@ chmod +x monatrack
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\MonaTrack-0.5.1-windows-amd64-portable.zip -Algorithm SHA256
-Expand-Archive .\MonaTrack-0.5.1-windows-amd64-portable.zip -DestinationPath .\MonaTrack
+Get-FileHash .\MonaTrack-0.5.2-windows-amd64-portable.zip -Algorithm SHA256
+Expand-Archive .\MonaTrack-0.5.2-windows-amd64-portable.zip -DestinationPath .\MonaTrack
 cd .\MonaTrack
 .\monatrack.exe version
 .\monatrack.exe doctor --json
