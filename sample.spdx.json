@@ -1,0 +1,23 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "MonaTrack public sample (intentionally old lodash)",
+  "documentNamespace": "https://example.org/monatrack/sample-20261128",
+  "creationInfo": {"creators": ["Tool: MonaTrack"], "created": "2026-11-28T00:00:00Z"},
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-lodash", "name": "lodash", "versionInfo": "4.17.20",
+      "downloadLocation": "NOASSERTION", "filesAnalyzed": false,
+      "externalRefs": [{"referenceCategory":"PACKAGE-MANAGER", "referenceType":"purl", "referenceLocator":"pkg:npm/lodash@4.17.20"}]
+    },
+    {
+      "SPDXID": "SPDXRef-unidentified", "name": "example-local-package", "versionInfo":"1.0.0",
+      "downloadLocation":"NOASSERTION", "filesAnalyzed":false
+    }
+  ],
+  "relationships": [
+    {"spdxElementId":"SPDXRef-DOCUMENT", "relationshipType":"DESCRIBES", "relatedSpdxElement":"SPDXRef-lodash"},
+    {"spdxElementId":"SPDXRef-DOCUMENT", "relationshipType":"DESCRIBES", "relatedSpdxElement":"SPDXRef-unidentified"}
+  ]
+}

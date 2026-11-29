@@ -1,0 +1,47 @@
+---
+// Copyright 2026 eiji ikemura
+// SPDX-License-Identifier: Apache-2.0
+import Contact from './Contact.astro';
+import { SITE, sitePath } from '../site.mjs';
+interface Props { locale: 'en' | 'ja' }
+const { locale } = Astro.props;
+const ja = locale === 'ja';
+const path = (slug: string) => sitePath(locale, slug);
+const copy = ja ? {
+ eyebrow:'ローカルから始める、OSS脆弱性管理', title:['構成を知る。','対応を決める。'],
+ intro:'Windows PCも、Linuxサーバーも。ソフトウェアの構成をSBOMにまとめ、既知の脆弱性を確認。複数の資産、過去の結果、対応の判断をひとつの場所で管理します。',
+ start:'使い始める', download:'ダウンロード・導入', manual:'オンラインマニュアル',
+ terminal:'Linux CLI / 構成を収集して診断', note:'収集はローカルで実行。診断時には照合対象の識別子をOSV.devへ送信します。',
+ flowTitle:'構成から、対応まで。',flowIntro:'診断して終わりではなく、構成の変化と対応の経緯まで追えるように。',
+ flow:[['収集する','フォルダやOSの管理情報を読み取り、SPDX 2.3 JSONを生成。外部ツールのSBOMも取り込めます。','features/system-scan'],['照合する','OSV.devで既知の脆弱性を確認。未照合や取得漏れは、検出ゼロと区別して表示します。','features/diagnosis'],['判断を残す','新規・既知・解消の差分を追跡。更新が難しい項目は、理由とともに保留・リスク受容を記録できます。','features/triage']],
+ screenTitle:'構成も判断も、ひとつに。',screenBody:'管理対象とSBOMの世代を整理し、要対応の脆弱性に集中。GUIでもCLIでも、同じ診断エンジンを利用します。',screenCaption:'GUIプレビュー：説明用サンプルデータを使用。実際の診断結果ではありません。',
+ chooseTitle:'あなたの運用に合う、始め方を。',choose:[['手元のPCを確認したい','GUIで明示した範囲を収集し、診断して結果を確認する。','workflows/desktop'],['サーバーを定期診断したい','Linux CLIをcronやsystemd timerから実行。JSONと終了コードで運用へ組み込む。','workflows/server'],['複数の資産を管理したい','資産ごとにSBOMを登録。構成の鮮度と、診断結果を分けて把握する。','workflows/team']],
+ boundaryTitle:'できることを、明確に。',boundaryBody:'専用サーバーも有料アカウントも必須ではありません。構成・診断結果・通知履歴はローカルへ保存。OSV.devへの照合やSlack・SMTPへの通知は通信を伴います。',
+ boundaryNote:'Windowsの構成収集は実験的対応です。RPMは収集に対応し、OSV照合は未対応。macOSはApple Silicon（arm64）版を提供し、OS全体収集は対象外です。未照合や取得漏れを「安全」と扱いません。',
+ readLimits:'対応OS・照合範囲を見る',lastTitle:'まずは、ひとつのSBOMから。',lastBody:'サンプルSBOMを使って診断の流れを確認し、あなたの環境へ広げてください。',learn:'詳しい手順',license:'無料・オープンソース / Apache License 2.0',
+} : {
+ eyebrow:'OSS vulnerability management, starting locally',title:['Know what you run.','Act on what matters.'],
+ intro:'Turn Windows PC and Linux server inventories into SBOMs. Check known vulnerabilities, manage multiple assets, and keep your results and response decisions together.',
+ start:'Get started',download:'Download & install',manual:'Online manual',terminal:'Linux CLI / collect inventory and check',note:'Collection runs locally. Diagnosis sends matching package identifiers to OSV.dev.',
+ flowTitle:'Understand. Check. Decide.',flowIntro:'Go beyond a one-off scan. Keep track of configuration changes and the decisions that follow.',
+ flow:[['Collect','Read a selected folder or OS package inventory and generate SPDX 2.3 JSON. Import SBOMs from other tools.','features/system-scan'],['Check','Query OSV.dev for known vulnerabilities. See unmatched packages and collection gaps separately from zero findings.','features/diagnosis'],['Keep your decisions','Track new, known and resolved findings. Record a reason when an upgrade must be deferred or its risk accepted.','features/triage']],
+ screenTitle:'Your inventory. Your response history. One workspace.',screenBody:'Organize assets and SBOM generations, then focus on actionable findings. The GUI and CLI share the same diagnosis engine.',screenCaption:'GUI preview with illustrative sample data. These are not actual diagnosis results.',
+ chooseTitle:'Find a workflow that fits.',choose:[['Check your own PC','Collect an explicit scope in the GUI, run a check, and review the results.','workflows/desktop'],['Schedule server checks','Run the Linux CLI with cron or systemd timers. Integrate JSON and exit codes into your operations.','workflows/server'],['Manage multiple assets','Register SBOMs by asset. Distinguish the freshness of an inventory from the time of its latest check.','workflows/team']],
+ boundaryTitle:'Clear boundaries. Evidence you keep.',boundaryBody:'No dedicated server or paid account is required. Inventories, diagnosis results and notification history are stored locally. OSV.dev matching and optional Slack/SMTP notifications involve network access.',boundaryNote:'Windows inventory is experimental. RPM collection is supported; RPM advisory matching is not. macOS supports Apple Silicon arm64; system inventory collection is unsupported. Unmatched packages and collection gaps are never treated as safe.',
+ readLimits:'Check platform support and matching limits',lastTitle:'Start with a single SBOM.',lastBody:'Try the sample SBOM, learn the diagnosis workflow, and expand to your own environment.',learn:'Read the guide',license:'Free and open source / Apache License 2.0',
+};
+---
+<div class="landing">
+  <section class="landing-hero">
+    <div class="hero-copy"><p class="eyebrow">{copy.eyebrow}</p><h1 id="_top">{copy.title.map(line=><span>{line}</span>)}</h1><p class="hero-intro">{copy.intro}</p>
+    <div class="hero-actions"><a class="button primary" href={path('start/first-check')}>{copy.start}</a><a class="button secondary" href={path('start/install')}>{copy.download}</a></div>
+    <div class="platforms"><span>Windows 11</span><span>Linux x64 / arm64</span><span>GUI + CLI</span><span>Apache-2.0</span><span>{SITE.release || import.meta.env.MONATRACK_VERSION}</span></div></div>
+    <div class="terminal"><div class="terminal-bar"><span aria-hidden="true"></span><b>{copy.terminal}</b></div><pre><code><span class="comment"># SPDX 2.3 JSON</span>{'\n'}<span class="prompt">$</span> monatrack scan --system \{'\n'}    --output system.spdx.json{'\n\n'}<span class="comment"># OSV.dev</span>{'\n'}<span class="prompt">$</span> monatrack check --system \{'\n'}    --timeout 10m --json</code></pre><p>{copy.note}</p><div class="terminal-bottom"><img src={sitePath('en','').replace(/\/$/,'')+'/icon.svg'} alt="" width="42" height="42"/><span>MonaTrack<span class="terminal-sub">Go · OSV-SCALIBR · OSV.dev</span></span></div></div>
+  </section>
+  <section class="flow-section"><p class="eyebrow">SBOM / OSV / TRIAGE</p><h2>{copy.flowTitle}</h2><p class="section-intro">{copy.flowIntro}</p><div class="flow-grid">{copy.flow.map(([title,body,slug])=><article><h3>{title}</h3><p>{body}</p><a href={path(slug)}>{copy.learn}</a></article>)}</div></section>
+  <section class="showcase"><div><p class="eyebrow">ONE WORKSPACE</p><h2>{copy.screenTitle}</h2><p>{copy.screenBody}</p><a href={path('features/assets')}>{copy.learn}</a></div><figure><img src={sitePath('en','').replace(/\/$/,'')+'/screenshots/diagnosis.png'} alt={copy.screenTitle} loading="lazy" width="1280" height="1145"/><figcaption>{copy.screenCaption}</figcaption></figure></section>
+  <section class="workflows"><h2>{copy.chooseTitle}</h2><div class="workflow-grid">{copy.choose.map(([title,body,slug])=><a class="workflow" href={path(slug)}><h3>{title}</h3><p>{body}</p><span>{copy.learn}</span></a>)}</div></section>
+  <section class="boundaries"><div><p class="eyebrow">LOCAL FIRST, CLEAR SCOPE</p><h2>{copy.boundaryTitle}</h2></div><div><p>{copy.boundaryBody}</p><p class="limit-note">{copy.boundaryNote}</p><a href={path('reference/privacy')}>{copy.readLimits}</a></div></section>
+  <Contact locale={locale}/>
+  <section class="closing"><h2>{copy.lastTitle}</h2><p>{copy.lastBody}</p><div class="hero-actions"><a class="button primary" href={path('start/overview')}>{copy.manual}</a>{SITE.repository && <a class="button secondary" href={`${SITE.repository}/releases`}>GitHub Releases</a>}</div><p class="license-note">{copy.license} · Copyright 2026 eiji ikemura</p></section>
+</div>

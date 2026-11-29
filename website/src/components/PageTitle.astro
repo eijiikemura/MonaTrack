@@ -1,0 +1,7 @@
+---
+// Copyright 2026 eiji ikemura
+// SPDX-License-Identifier: Apache-2.0
+import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
+const landing = Astro.locals.starlightRoute.entry.data.template === 'splash' && !Astro.locals.starlightRoute.entry.id.endsWith('404');
+---
+{!landing && <DefaultPageTitle />}

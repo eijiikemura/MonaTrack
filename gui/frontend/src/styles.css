@@ -1,0 +1,247 @@
+/* Copyright 2026 eiji ikemura
+ * SPDX-License-Identifier: Apache-2.0
+ */
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+.app-shell {
+  display: flex;
+  min-height: 100%;
+}
+.sidebar {
+  width: 238px;
+  min-height: 100vh;
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px 22px;
+  color: #eff7fa;
+  background: #15253b;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 2px 8px 42px;
+}
+.brand-symbol {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+.nav-label.MuiTypography-root {
+  padding: 0 13px 13px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #91a8bf;
+}
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.navigation .nav-button {
+  justify-content: flex-start;
+  color: #bacbda;
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+.navigation .nav-button.active {
+  color: #b1f1dd;
+  background: #244a46;
+}
+.navigation .nav-button:hover {
+  background: #253a50;
+}
+.content-shell {
+  margin-left: 238px;
+  width: calc(100% - 238px);
+  min-width: 0;
+}
+.topbar {
+  height: 72px;
+  border-bottom: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px;
+}
+.main-content {
+  padding: 34px 36px 48px;
+  max-width: 1510px;
+  margin: auto;
+}
+.page-heading {
+  margin-bottom: 28px;
+}
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.scan-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.metric-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.metric-icon svg {
+  font-size: 19px;
+}
+.metric-value.MuiTypography-root {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  margin-top: 12px;
+}
+.empty-card {
+  text-align: center;
+  padding: 46px 24px;
+}
+.empty-icon {
+  margin: auto;
+  color: #318a78;
+  background: #edf7f3;
+  border: 1px solid #d4eae1;
+  border-radius: 20px;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+.two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.scan-layout,
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(235px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.form-card.MuiCardContent-root {
+  padding: 26px;
+}
+.section-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #228b75;
+  background: #ecf7f2;
+}
+.file-path {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family:
+    "Cascadia Code", "SFMono-Regular", Consolas, monospace !important;
+  font-size: 0.83rem !important;
+}
+.job-panel {
+  padding: 20px 24px;
+  margin-bottom: 25px;
+}
+.MuiTableCell-root {
+  padding-block: 14px !important;
+}
+@media (max-width: 1150px) {
+  .sidebar {
+    width: 208px;
+    padding-inline: 14px;
+  }
+  .content-shell {
+    margin-left: 208px;
+    width: calc(100% - 208px);
+  }
+  .main-content {
+    padding: 28px 24px;
+  }
+  .topbar {
+    padding-inline: 24px;
+  }
+  .scan-layout,
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+  .scan-layout > :last-child {
+    display: none;
+  }
+  .metrics-grid {
+    gap: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .sidebar {
+    width: 80px;
+    align-items: center;
+    padding-inline: 10px;
+  }
+  .brand {
+    margin-inline: 0;
+  }
+  .brand > :last-child,
+  .nav-label {
+    display: none;
+  }
+  .navigation .nav-button {
+    min-width: 50px;
+    width: 50px;
+    font-size: 0;
+    padding: 14px;
+  }
+  .navigation .nav-button .MuiButton-startIcon {
+    margin: 0;
+  }
+  .content-shell {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-heading,
+  .result-toolbar {
+    flex-direction: column !important;
+  }
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding-inline: 16px;
+  }
+  .main-content {
+    padding: 24px 16px;
+  }
+}

@@ -1,0 +1,13 @@
+---
+// Copyright 2026 eiji ikemura
+// SPDX-License-Identifier: Apache-2.0
+import policy from '../../../shared/contact.json';
+import {sitePath} from '../site.mjs';
+interface Props {locale:'en'|'ja'}
+const {locale}=Astro.props;
+const contact=locale==='ja'?policy.ja:policy.en;
+---
+<section class="contact-section" aria-labelledby="contact-title"><h2 id="contact-title">{contact.title}</h2><p class="section-intro">{contact.intro}</p>
+ <div class="contact-grid">{contact.channels.map(channel=><article><h3>{channel.title}</h3><p>{channel.body[0]}</p>{channel.emphasis&&<p><strong>{channel.emphasis}</strong></p>}<a href={channel.url}>{channel.label}</a></article>)}</div>
+ <p class="contact-policy">{contact.support}</p><a href={sitePath(locale,'start/contact')}>{contact.readMore}</a>
+</section>

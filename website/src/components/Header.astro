@@ -1,0 +1,15 @@
+---
+// Copyright 2026 eiji ikemura
+// SPDX-License-Identifier: Apache-2.0
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import LanguageSelect from './LanguageSelect.astro';
+---
+<div class="website-header"><div class="brand"><SiteTitle/></div><div class="search"><Search/></div><div class="controls"><div class="extra"><SocialIcons/><ThemeSelect/></div><LanguageSelect/></div></div>
+<style>
+.website-header{display:flex;align-items:center;gap:1rem;height:100%;min-width:0}.brand{min-width:0}.search{flex:1;min-width:0}.controls,.extra{display:flex;align-items:center;gap:.75rem}.controls{flex-shrink:0}
+@media(max-width:60rem){.extra{display:none}.website-header{gap:.5rem}}
+@media(max-width:30rem){.brand :global(.site-title span){display:none}.brand :global(.site-title img){height:2rem;width:2rem}.search{display:flex;justify-content:flex-end}}
+</style>

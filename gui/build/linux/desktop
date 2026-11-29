@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=MonaTrack
+Comment=Local SBOM and OSS vulnerability management
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/monatrack-gui %u
+Terminal=false
+Type=Application
+Icon=monatrack-gui
+Categories=Utility;
+StartupWMClass=monatrack-gui
+
+ 

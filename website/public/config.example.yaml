@@ -1,0 +1,32 @@
+# MonaTrack CLI notification configuration (no embedded secrets).
+schema_version: 1
+language: ja
+# Relative paths are resolved from this configuration file's directory.
+data_dir: ./monatrack-data
+history_limit: 100
+notifications:
+  conditions:
+    new: true
+    failure: true
+    success: false
+  slack:
+    enabled: false
+    webhook:
+      env: MONATRACK_SLACK_WEBHOOK
+  email:
+    enabled: false
+    smtp:
+      host: smtp.example.com
+      port: 587
+      encryption: starttls # starttls | tls (implicit TLS, usually 465)
+      auth: plain          # none | plain | login; TLS is mandatory for all
+      username: monatrack@example.com
+      from: monatrack@example.com
+      from_name: MonaTrack
+      to:
+        - security@example.com
+        - ops@example.com
+    password:
+      env: MONATRACK_SMTP_PASSWORD
+      # Alternatively use file: ./smtp.secret (Unix: current owner, mode 0600).
+      # Do not specify both env and file. No password needed for auth: none.

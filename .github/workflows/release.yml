@@ -1,0 +1,234 @@
+# Copyright 2026 eiji ikemura
+# SPDX-License-Identifier: Apache-2.0
+name: Release MonaTrack
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v0.5.0)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'eijiikemura/MonaTrack'
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release tag
+        id: tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          tag = os.environ['RELEASE_TAG']
+          if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', tag):
+              raise SystemExit('Invalid release tag')
+          tagged = subprocess.check_output(['git', 'rev-parse', tag + '^{commit}'], text=True).strip()
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if tagged != head:
+              raise SystemExit('Release must build the tagged commit')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('tag=' + tag, file=output)
+          PY
+  check:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: |
+            go.sum
+            gui/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: |
+            gui/frontend/package-lock.json
+            website/package-lock.json
+      - run: go test ./...
+      - run: go vet ./...
+      - run: npm ci && npm test && npm run build
+        working-directory: gui/frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: gui/frontend
+      - run: npm run test:e2e
+        working-directory: gui/frontend
+      - run: npm ci && npm run check && npm run build
+        working-directory: website
+      - run: npm run test:browser
+        working-directory: website
+  build:
+    needs: [prepare, check]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows, arch: amd64, runner: windows-2025, kind: desktop}
+          - {os: darwin, arch: arm64, runner: macos-15, kind: desktop}
+          - {os: linux, arch: amd64, runner: ubuntu-24.04, kind: desktop}
+          - {os: linux, arch: arm64, runner: ubuntu-24.04-arm, kind: desktop}
+          - {os: linux, arch: amd64, runner: ubuntu-24.04, kind: cli}
+          - {os: linux, arch: arm64, runner: ubuntu-24.04-arm, kind: cli}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: |
+            go.sum
+            gui/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.kind == 'desktop'
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: gui/frontend/package-lock.json
+      - name: Install native Linux GUI dependencies
+        if: matrix.os == 'linux' && matrix.kind == 'desktop'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev libx11-dev
+      - name: Install NSIS
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          choco install nsis --version=3.11 --yes --no-progress
+          'C:\Program Files (x86)\NSIS' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: go mod download
+      - run: go mod download
+        if: matrix.kind == 'desktop'
+        working-directory: gui
+      - name: Install pinned Wails build tool
+        if: matrix.os == 'windows'
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - run: npm ci && npm run build
+        if: matrix.kind == 'desktop'
+        working-directory: gui/frontend
+      - name: Native GUI module checks
+        if: matrix.kind == 'desktop'
+        working-directory: gui
+        run: go test ./...
+      - name: Build release files
+        env:
+          TARGET_OS: ${{ matrix.os }}
+          TARGET_ARCH: ${{ matrix.arch }}
+          RELEASE_KIND: ${{ matrix.kind }}
+        run: |
+          flags=()
+          if [ "$RELEASE_KIND" = cli ]; then flags+=(--cli-only); fi
+          python scripts/build-release.py --version "$RELEASE_TAG" --os "$TARGET_OS" --arch "$TARGET_ARCH" "${flags[@]}"
+      - name: Smoke test release CLI version
+        env:
+          WORK: dist/work/${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.kind }}/package
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess
+          stage = pathlib.Path(os.environ['WORK'])
+          binary = stage / ('monatrack.exe' if os.name == 'nt' else 'monatrack')
+          version = subprocess.check_output([str(binary.resolve()), 'version'], text=True)
+          if os.environ['RELEASE_TAG'][1:] not in version:
+              raise SystemExit('Release binary version mismatch')
+          print(version)
+          PY
+      - name: Attest exact release files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/release/*
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.kind }}
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+    outputs:
+      tag: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: release-*
+          path: dist/release
+          merge-multiple: true
+      - name: Verify build provenance and create checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for file in dist/release/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          done
+          (cd dist/release && sha256sum -- * > SHA256SUMS)
+      - name: Attest checksum manifest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/release/SHA256SUMS
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > /tmp/release-draft; then
+            test "$(cat /tmp/release-draft)" = true || { echo 'Release already published; refusing to replace files'; exit 1; }
+          else
+            args=()
+            if [[ "$RELEASE_TAG" == *-* ]]; then args+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "MonaTrack $RELEASE_TAG" --notes-file packaging/RELEASE_NOTES.md "${args[@]}"
+          fi
+          gh release upload "$RELEASE_TAG" dist/release/* --clobber
+          gh release edit "$RELEASE_TAG" --draft=false
+  website:
+    needs: publish
+    uses: ./.github/workflows/website.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      release_ref: ${{ needs.publish.outputs.tag }}
+      release_version: ${{ needs.publish.outputs.tag }}
