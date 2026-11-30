@@ -13,9 +13,15 @@ MonaTrack stores application state locally. Local storage does not mean every fe
 | Folder/system collection, SBOM export | Local collection; no OSV query. Linux RPM uses a local read-only process. |
 | Vulnerability diagnosis | Supported ecosystem/name/version identifiers are sent to OSV.dev. |
 | Slack / SMTP notifications | Diagnosis target and finding details are sent to configured destinations. |
-| This documentation site | Static pages and local search assets; no analytics tag or external CDN added. |
+| This documentation site | Static pages and local search, plus Google Tag Manager to run configured analytics tags. |
 
 The diagnosis API is not sent the entire SBOM or local paths. Exported SBOMs can contain paths and inventories, so review them before sharing. Imported identifiers and collection metadata must still be assessed for your environment's disclosure policy.
+
+## Website analytics
+
+The public website and its Japanese/English manual use Google Tag Manager (`GTM-PL63ZXNG`). Opening a page loads the tag from Google's servers. Depending on the Google Analytics or other tags configured in the container, information such as viewed pages, access times and browser details may be sent, and cookies or similar technologies may be used.
+
+This measurement applies to the public website. No code has been added to pass MonaTrack application SBOMs or diagnosis results to website analytics. See [Google's Privacy Policy](https://policies.google.com/privacy?hl=en) for Google's handling of information.
 
 ## Known coverage boundaries
 

@@ -90,7 +90,7 @@ CIは`actions/configure-pages`が返す`base_url`と`base_path`を使用しま�
 PUBLIC_SITE_URL=https://docs.example.com PUBLIC_BASE_PATH='' npm run build
 ```
 
-`PUBLIC_RELEASE_VERSION`はリリースタグの表示用、未指定時はルートapp.goのVersionを使います。URLや設定を秘密値で埋めないでください。サイトは静的で、アカウント機能・解析タグ・外部CDNは追加していません。
+`PUBLIC_RELEASE_VERSION`はリリースタグの表示用、未指定時はルートapp.goのVersionを使います。URLや設定を秘密値で埋めないでください。サイトは静的で、アカウント機能は追加していません。公開サイトでは利用者指定のGoogle Tag Managerを読み込みます。
 
 ## 公式情報
 
@@ -103,3 +103,10 @@ PUBLIC_SITE_URL=https://docs.example.com PUBLIC_BASE_PATH='' npm run build
 ## 通知重大度・CLI定期実行の案内（2026-12-01）
 
 LPと日英ガイドにメール/SlackのCVSSカテゴリ（9+/7+/4+、既定0.1以上）と、GUI定期診断の廃止・CLIのOSスケジューラー実行を掲載。公開v0.5.2との違いはDevelopmentNoteで明記し、未配布機能を公開済みと案内しない。Pagesをmainから手動更新するときはworkflow_dispatchのrelease_versionへ現在の配布版を渡す。新しいアプリのリリース公開時は従来どおりタグの版が渡される。
+
+
+## Google Tag Manager
+
+利用者指定のコンテナ `GTM-PL63ZXNG` を `src/components/GoogleTagManager.astro` から全ページ共通のheadへ読み込みます。production buildのみ有効で、開発サーバーでは読み込みません。指定されたgtag初期化を保持し、スクリプト取得前にdataLayerとGTM起動イベントを用意します。GTM側のGoogle Analyticsタグ・トリガーの設定/公開は別途必要です。GA4の測定IDを推測して追加しません。
+
+ブラウザテストでは外部通信を遮断し、GTMローダーはローカルのスタブで応答します。初期化順と全ページ1回の読込を検証し、テスト操作を実アクセス解析へ送りません。日英プライバシーガイドに計測について記載しています。アプリ配布物にはこのタグを追加していません。

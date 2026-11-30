@@ -4,7 +4,9 @@ import {test,expect} from '@playwright/test';
 import {SITE} from '../../src/site.mjs';
 const base=SITE.base.replace(/\/$/,'');
 const errors:string[]=[];
-test.beforeEach(async({page})=>{errors.length=0;page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>{const url=route.request().url();return url.startsWith('http://127.0.0.1:4328')||url.startsWith('data:')?route.continue():route.abort()})});
+test.beforeEach(async({page})=>{errors.length=0;page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>{const url=route.request().url();
+ if(url==='https://www.googletagmanager.com/gtm.js?id=GTM-PL63ZXNG') return route.fulfill({status:200,contentType:'application/javascript',body:`window.__monatrackGtmProbe={hasGtag:typeof window.gtag==='function',hasJsInit:window.dataLayer.some(x=>x&&x[0]==='js'&&x[1] instanceof Date),startEvents:window.dataLayer.filter(x=>x&&x.event==='gtm.js').length,hasStartTime:window.dataLayer.some(x=>x&&typeof x['gtm.start']==='number')};`});
+ return url.startsWith('http://127.0.0.1:4328')||url.startsWith('data:')?route.continue():route.abort()})});
 test.afterEach(()=>expect(errors).toEqual([]));
 test('Japanese LP, equivalent English page and download guide',async({page})=>{
  await page.goto('ja/');await expect(page.getByRole('heading',{level:1})).toContainText('構成を知る。');
@@ -72,4 +74,16 @@ test('Notification thresholds and CLI-only scheduling are explained in both lang
   await expect(main).toContainText(ja?'GUIの定期診断機能は廃止':'GUI scheduling has been removed');
   await expect(main).toContainText('check --system');
  }
+});
+
+
+test('GTM is loaded once per localized page after its data layer is ready',async({page})=>{
+ for(const route of ['ja/','','ja/features/notifications/','features/notifications/','ja/reference/privacy/']){
+  await page.goto(route);
+  const script=page.locator('head script[src="https://www.googletagmanager.com/gtm.js?id=GTM-PL63ZXNG"]');
+  await expect(script).toHaveCount(1);await expect(script).toHaveAttribute('async','');
+  await expect.poll(()=>page.evaluate('window.__monatrackGtmProbe')).toEqual({hasGtag:true,hasJsInit:true,startEvents:1,hasStartTime:true});
+ }
+ await expect(page.locator('main')).toContainText('Google Tag Manager');
+ await expect(page.locator('main')).toContainText('Cookie');
 });

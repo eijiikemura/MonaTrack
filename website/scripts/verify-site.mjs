@@ -24,7 +24,13 @@ for(const file of html){
   if(!existsSync(target)){errors.push(`Missing ${value} in ${relative(root,file)}`);continue}
   if(u.hash && extname(target)==='.html' && !anchors(target).has(decodeURIComponent(u.hash.slice(1))))errors.push(`Missing anchor ${value} in ${relative(root,file)}`);
  }
- if(/googletagmanager\.com|fonts\.googleapis\.com/.test(text))errors.push(`Unexpected external service: ${file}`);
+ const gtmURL='https://www.googletagmanager.com/gtm.js?id=GTM-PL63ZXNG';
+ const loaders=[...text.matchAll(/<script\b([^>]*)>/g)].filter(m=>m[1].includes(`src="${gtmURL}"`));
+ if(loaders.length!==1 || !/\basync(?:\s|=|$)/.test(loaders[0]?.[1]||''))errors.push(`Missing or duplicate async GTM loader: ${file}`);
+ const initialization=text.indexOf('window.dataLayer = window.dataLayer || []');
+ if(initialization<0 || initialization>text.indexOf(gtmURL) || !text.includes("event: 'gtm.js'"))errors.push(`GTM initialization order: ${file}`);
+ // The user-approved container is the sole Google script exception.
+ if(/googletagmanager\.com|fonts\.googleapis\.com/.test(text.replaceAll(gtmURL,'')))errors.push(`Unexpected external service: ${file}`);
 }
 for(const locale of ['en','ja'])for(const slug of ['',...groups.flatMap(g=>g.pages.map(([s])=>s))]){
  const path=sitePath(locale,slug).slice(base.length).replace(/^\//,'');
@@ -33,4 +39,4 @@ for(const locale of ['en','ja'])for(const slug of ['',...groups.flatMap(g=>g.pag
 if(!existsSync(join(root,'pagefind/pagefind.js')))errors.push('Search index missing');
 if(!existsSync(join(root,'sitemap.xml')))errors.push('Sitemap missing');
 if(errors.length){console.error(errors.join('\n'));process.exit(1)}
-console.log(`Verified ${html.length} HTML pages: links, assets, fragments, bilingual routes, Pages base, local search and sitemap.`);
+console.log(`Verified ${html.length} HTML pages: links, assets, fragments, bilingual routes, Pages base, local search, sitemap and GTM initialization.`);

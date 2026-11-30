@@ -1,6 +1,7 @@
 ---
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+import GoogleTagManager from './GoogleTagManager.astro';
 import { SITE } from '../site.mjs';
 const missing = Astro.locals.starlightRoute.entry.id === '404';
 const head = Astro.locals.starlightRoute.head
@@ -10,3 +11,5 @@ const head = Astro.locals.starlightRoute.head
 ---
 {head.map(({tag:Tag,attrs,content}) => <Tag {...attrs} set:html={content}/>)}
 {missing && <meta name="robots" content="noindex"/>}
+
+<GoogleTagManager />
