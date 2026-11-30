@@ -5,9 +5,16 @@ import type { Asset, SBOM, Overview } from "../src/contracts";
 // Test-only backend; aliased by Vite exclusively in mode=e2e or by Vitest.
 import type { API, CheckReport, Settings, State } from "../src/contracts";
 const base: Settings = {
-  scheduleEnabled: false,
-  scheduleConsent: false,
-  scheduleIntervalMinutes: 60,
+  notificationSeverity: {
+    slack: {
+      levels: ["critical", "high", "medium", "low"],
+      includeUnknown: false,
+    },
+    email: {
+      levels: ["critical", "high", "medium", "low"],
+      includeUnknown: false,
+    },
+  },
   slackEnabled: false,
   desktopNotifications: false,
   historyLimit: 100,
@@ -112,12 +119,6 @@ export function reset() {
     scan: null,
     check: null,
     automation: {
-      enabled: false,
-      suspended: false,
-      nextDueAt: "",
-      lastSuccessAt: "",
-      lastAttemptAt: "",
-      errorCode: "",
       historyProblem: "",
       notificationProblem: "",
       desktopAvailable: true,
@@ -438,6 +439,22 @@ export const api: API = {
                 summary:
                   "UI test advisory. This is not a real vulnerability result.",
                 aliases: ["CVE-TEST-0000"],
+                cvss: {
+                  score: 9.8,
+                  level: "critical",
+                  version: "3.1",
+                  source: "NVD",
+                  vector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                  metrics: [
+                    {
+                      score: 9.8,
+                      level: "critical",
+                      version: "3.1",
+                      source: "NVD",
+                      vector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                    },
+                  ],
+                },
               },
             ],
           },

@@ -7,7 +7,8 @@ package monatrack
 import _ "embed"
 
 // Version is set from the release tag with -ldflags at build time.
-var Version = "0.5.0-dev"
+var Version = "0.5.3"
+
 const Copyright = "Copyright 2026 eiji ikemura"
 const License = "Apache License 2.0"
 

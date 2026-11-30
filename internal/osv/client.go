@@ -25,10 +25,16 @@ type Query struct {
 	PageToken string  `json:"page_token,omitempty"`
 }
 type Severity struct {
-	Type  string `json:"type"`
-	Score string `json:"score"`
+	Type   string `json:"type"`
+	Score  string `json:"score"`
+	Source string `json:"source,omitempty"`
+}
+type Affected struct {
+	Package  Package    `json:"package"`
+	Severity []Severity `json:"severity,omitempty"`
 }
 type Vulnerability struct {
+	Affected []Affected `json:"affected,omitempty"`
 	Severity []Severity `json:"severity,omitempty"`
 	ID       string     `json:"id"`
 	Summary  string     `json:"summary"`

@@ -51,11 +51,7 @@ type Service struct {
 	store               history.Store
 	historyProblem      string
 	notificationProblem string
-	scheduleError       string
-	schedulerStarted    bool
 	suspended           bool
-	lastAttempt         map[string]time.Time
-	lastSuccess         map[string]time.Time
 }
 
 func New(ctx context.Context, path string, dialogs Dialogs, client vulnerability.Querier) *Service {
@@ -75,7 +71,7 @@ func NewWithIntegrations(ctx context.Context, path string, dialogs Dialogs, clie
 	if options.DataDir == "" {
 		options.DataDir = filepath.Join(filepath.Dir(path), "data")
 	}
-	s := &Service{ctx: ctx, cancel: cancel, settings: settings, settingsPath: path, settingsProblem: problem, dialogs: dialogs, client: client, job: Job{Status: "idle"}, scanFn: scanner.Scan, report: CheckReport{Packages: []PackageResult{}}, integrations: options, store: history.Store{Dir: options.DataDir}, lastAttempt: map[string]time.Time{}, lastSuccess: map[string]time.Time{}}
+	s := &Service{ctx: ctx, cancel: cancel, settings: settings, settingsPath: path, settingsProblem: problem, dialogs: dialogs, client: client, job: Job{Status: "idle"}, scanFn: scanner.Scan, report: CheckReport{Packages: []PackageResult{}}, integrations: options, store: history.Store{Dir: options.DataDir}}
 	s.restoreHistory()
 	s.initAssets()
 	return s
@@ -93,7 +89,7 @@ func (s *Service) SaveSettings(settings Settings) error {
 		return errors.New("closed")
 	}
 	if err := saveSettings(s.ctx, s.settingsPath, settings); err != nil {
-		if err.Error() == "settings_invalid" || err.Error() == "schedule_consent_required" || err.Error() == "smtp_invalid" {
+		if err.Error() == "settings_invalid" || err.Error() == "smtp_invalid" || err.Error() == "notification_filter_invalid" {
 			return err
 		}
 		return errors.New("settings_save_failed")
@@ -107,7 +103,7 @@ func (s *Service) GetState() State {
 	defer s.mu.Unlock()
 	s.refreshHandlingLocked()
 	// Published summaries are immutable. Clone for Go callers as well as bindings.
-	state := State{Job: s.job, Scan: s.scanView, Check: s.report.Summary, SettingsProblem: s.settingsProblem, Automation: s.automationState(time.Now())}
+	state := State{Job: s.job, Scan: s.scanView, Check: s.report.Summary, SettingsProblem: s.settingsProblem, Automation: AutomationState{HistoryProblem: s.historyProblem, NotificationProblem: s.notificationProblem, DesktopAvailable: s.integrations.DesktopAvailable, Platform: s.integrations.Platform}}
 	var copy State
 	data, _ := json.Marshal(state)
 	json.Unmarshal(data, &copy)
@@ -172,7 +168,6 @@ type taskResult struct {
 }
 type recordMeta struct {
 	source, scope string
-	scheduled     bool
 }
 
 func (s *Service) launch(kind string, seconds int, work func(context.Context) (func(), error)) error {
@@ -228,7 +223,7 @@ func (s *Service) launchTask(kind string, seconds int, meta recordMeta, work fun
 		}
 		var failureRecord *history.Record
 		if !committed && meta.source != "" {
-			record := history.Record{Scope: meta.scope, Source: meta.source, Status: s.job.Status, StartedAt: started, CompletedAt: time.Now().UTC(), Scheduled: meta.scheduled, ErrorCode: s.job.ErrorCode}
+			record := history.Record{Scope: meta.scope, Source: meta.source, Status: s.job.Status, StartedAt: started, CompletedAt: time.Now().UTC(), ErrorCode: s.job.ErrorCode}
 			saveCtx, stop := context.WithTimeout(context.Background(), 3*time.Second)
 			s.attachLocalRecord(saveCtx, &record)
 			saved, storeErr := s.store.Commit(saveCtx, record, nil, s.settings.HistoryLimit)

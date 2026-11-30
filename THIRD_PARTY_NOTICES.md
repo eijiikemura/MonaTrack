@@ -41,6 +41,7 @@ Goバイナリ配布時には、使用したGo toolchainのLICENSE/PATENTSも同
 | github.com/opencontainers/go-digest | v1.0.0 | Apache-2.0 | [License](third_party/licenses/github.com_opencontainers_go-digest) |
 | github.com/ossf/osv-schema/bindings/go | v0.0.0-20261026052736-6410c13304f9 | Apache-2.0 | [License](third_party/licenses/github.com_ossf_osv-schema_bindings_go) |
 | github.com/package-url/packageurl-go | v0.1.7 | MIT | [License](third_party/licenses/github.com_package-url_packageurl-go) |
+| github.com/pandatix/go-cvss | v0.6.4 | MIT | [License](third_party/licenses/github.com_pandatix_go-cvss) |
 | github.com/pierrec/lz4/v4 | v4.1.30 | BSD-3-Clause | [License](third_party/licenses/github.com_pierrec_lz4_v4) |
 | github.com/pkg/errors | v0.9.1 | BSD-2-Clause | [License](third_party/licenses/github.com_pkg_errors) |
 | github.com/pkg/xattr | v0.4.12 | BSD-2-Clause | [License](third_party/licenses/github.com_pkg_xattr) |

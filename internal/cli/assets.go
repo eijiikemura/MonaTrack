@@ -13,6 +13,8 @@ import (
 	"monatrack/internal/config"
 	"monatrack/internal/history"
 	"monatrack/internal/notification"
+	"monatrack/internal/osv"
+	"monatrack/internal/severity"
 	"monatrack/internal/storage"
 	"monatrack/internal/vulnerability"
 	"time"
@@ -191,7 +193,7 @@ func runAssetCheck(ctx context.Context, r assets.CheckRequest, c config.Config, 
 	parent := ctx
 	ctx, stop := context.WithTimeout(ctx, timeout)
 	defer stop()
-	manager := notification.Manager{Store: history.Store{Dir: c.DataDir}, Notifiers: cliNotifiers(c), Conditions: c.Notifications.Conditions, Language: c.Language}
+	manager := notification.Manager{Store: history.Store{Dir: c.DataDir}, Notifiers: cliNotifiers(c), Conditions: c.Notifications.Conditions, Filters: notification.ChannelFilters{Slack: c.Notifications.Slack.Severity, Email: c.Notifications.Email.Severity}, Language: c.Language}
 
 	records := []history.Record{}
 	result, e := s.Check(ctx, r, client, c.HistoryLimit, func(record history.Record) int { records = append(records, record); return 0 })
@@ -218,6 +220,7 @@ func runAssetCheck(ctx context.Context, r assets.CheckRequest, c config.Config, 
 						continue
 					}
 					fmt.Fprintf(out, "  %q %q %q %q\n", p.Package.QueryName, p.Package.Version, v.ID, v.Summary)
+					fmt.Fprintln(out, "    "+severity.Text(severity.Evaluate(v, osv.Package{Name: p.Package.QueryName, Ecosystem: p.Package.Ecosystem})))
 				}
 			}
 		}

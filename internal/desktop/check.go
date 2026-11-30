@@ -13,10 +13,10 @@ import (
 	"monatrack/internal/osv"
 	"monatrack/internal/sbom"
 	"monatrack/internal/scanner"
+	"monatrack/internal/severity"
 	"monatrack/internal/storage"
 	"monatrack/internal/triage"
 	"monatrack/internal/vulnerability"
-	"strings"
 	"time"
 )
 
@@ -56,7 +56,7 @@ func reportView(report vulnerability.Report, record history.Record) CheckReport 
 				view.Summary.Findings++
 				ids[v.ID] = true
 			}
-			row.Findings = append(row.Findings, Finding{ID: v.ID, Summary: v.Summary, Aliases: append([]string{}, v.Aliases...), Status: h.Status, Reason: h.Reason, Suppressed: h.Suppressed})
+			row.Findings = append(row.Findings, Finding{CVSS: severity.Evaluate(v, osv.Package{Name: r.Package.QueryName, Ecosystem: r.Package.Ecosystem}), ID: v.ID, Summary: v.Summary, Aliases: append([]string{}, v.Aliases...), Status: h.Status, Reason: h.Reason, Suppressed: h.Suppressed})
 		}
 		view.Packages = append(view.Packages, row)
 	}
@@ -154,10 +154,6 @@ func (s *Service) checkData(ctx context.Context, data []byte, record history.Rec
 				return err
 			}
 			s.publishReport(saved)
-			s.lastSuccess[record.Scope] = saved.CompletedAt
-			if saved.ScheduleKey != "" {
-				s.lastSuccess[saved.ScheduleKey] = saved.CompletedAt
-			}
 			s.historyProblem = ""
 			s.notificationProblem = ""
 			if scan != nil {
@@ -222,43 +218,6 @@ func scanScope(scan *scanner.Result) string {
 	}
 	return history.Scope("scan", scan.Coverage.Target, scan.Coverage.ExcludedDirectories, scan.Coverage.MaxFileSize, scan.Coverage.MaxInodes)
 }
-func scheduleScope(settings Settings) string {
-	return history.Scope("scan", settings.DefaultTarget, settings.ExcludedDirectories, int64(settings.MaxFileSizeMB)<<20, settings.MaxInodes)
-}
-func (s *Service) startScheduled(settings Settings) error {
-	scope := scheduleScope(settings)
-	record := history.Record{Scope: scope, Source: settings.DefaultTarget, StartedAt: time.Now().UTC(), Scheduled: true, ScheduleKey: scope}
-	return s.launchTask("scheduled", settings.ScanTimeoutSeconds+settings.CheckTimeoutSeconds, recordMeta{settings.DefaultTarget, scope, true}, func(ctx context.Context) (taskResult, error) {
-		scanCtx, cancel := context.WithTimeout(ctx, time.Duration(settings.ScanTimeoutSeconds)*time.Second)
-		scan, err := s.scanFn(scanCtx, scanner.Options{Target: settings.DefaultTarget, Exclude: settings.ExcludedDirectories, Extractors: strings.Split(scanner.DefaultExtractors, ","), MaxFileSize: int64(settings.MaxFileSizeMB) << 20, MaxInodes: settings.MaxInodes})
-		cancel()
-		if err != nil {
-			return taskResult{}, errors.New("scan_failed")
-		}
-		var b bytes.Buffer
-		if err := spdxjson.Write(scan.Document, &b); err != nil {
-			return taskResult{}, errors.New("sbom_invalid")
-		}
-		record.Partial = scan.Coverage.Status != "complete"
-		record.Scope = scanScope(scan)
-		checkCtx, stop := context.WithTimeout(ctx, time.Duration(settings.CheckTimeoutSeconds)*time.Second)
-		result, err := s.checkData(checkCtx, b.Bytes(), record, scan, settings)
-		if err != nil {
-			stop()
-			return taskResult{}, err
-		}
-		// Keep checkCtx alive through the durable commit and notification phase.
-		oldCleanup := result.cleanup
-		result.cleanup = func() {
-			stop()
-			if oldCleanup != nil {
-				oldCleanup()
-			}
-		}
-		return result, nil
-	})
-}
-
 func changeActionable(report vulnerability.Report, c history.Change) bool {
 	for _, p := range report.Results {
 		if history.PackageIdentity(p.Package) != c.Identity {

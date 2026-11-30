@@ -129,3 +129,13 @@ func TestOversizedResponse(t *testing.T) {
 		t.Fatal("oversize accepted")
 	}
 }
+
+func TestQueryPreservesAssessmentSourcesAndAffectedPackages(t *testing.T) {
+	c := mockClient(t, func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"vulns":[{"id":"CVE-fixture","severity":[{"type":"CVSS_V3","score":"vector","source":"NVD"}],"affected":[{"package":{"name":"demo","ecosystem":"npm"},"severity":[{"type":"CVSS_V4","score":"vector4","source":"CNA"}]}]}]}`)
+	})
+	vs, err := c.Query(context.Background(), Query{})
+	if err != nil || len(vs) != 1 || vs[0].Severity[0].Source != "NVD" || vs[0].Affected[0].Package.Name != "demo" || vs[0].Affected[0].Severity[0].Source != "CNA" {
+		t.Fatalf("%+v %v", vs, err)
+	}
+}

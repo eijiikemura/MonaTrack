@@ -11,7 +11,10 @@ export type ScanSummary = Omit<
   Wire.ScanSummary,
   "excluded" | "targets" | "issues"
 > & { excluded: string[]; targets: Wire.Target[]; issues: Wire.Issue[] };
-export type Finding = Omit<Wire.Finding, "aliases"> & { aliases: string[] };
+export type Finding = Omit<Wire.Finding, "aliases" | "cvss"> & {
+  aliases: string[];
+  cvss?: Wire.Finding["cvss"];
+};
 export type PackageResult = Omit<Wire.PackageResult, "findings"> & {
   findings: Finding[];
 };

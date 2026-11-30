@@ -5,9 +5,10 @@ import { SITE } from '../site.mjs';
 interface Props { locale: 'ja' | 'en' }
 const {locale}=Astro.props;
 // Keep released documentation clear when published ahead of the application.
-const pending = !SITE.release || SITE.release.endsWith('-dev') || /^v?0\.5\.[012]$/.test(SITE.release);
+const version = SITE.release || import.meta.env.MONATRACK_VERSION;
+const pending = /^v?0\.5\.[012](?:-dev)?$/.test(version);
 ---
-{pending && <aside class="development-note" aria-label={locale === 'ja' ? '開発版の仕様について' : 'Development-version documentation'}>
-<strong>{locale === 'ja' ? '開発版の仕様を含みます' : 'Includes development-version changes'}</strong>
-<p>{locale === 'ja' ? 'CVSSスコア表示・通知の重大度フィルター・GUI定期監視の廃止は、次回版向けの変更です。現在の公開配布版v0.5.2には含まれません。以下の新しい手順は、これらの変更を含む開発版（0.5.3-dev）以降で利用してください。' : 'CVSS scores, notification severity filters and removal of GUI scheduling are changes for the next version. They are not included in the current public v0.5.2 release. Use the new instructions with a development build containing these changes (0.5.3-dev) or later.'}</p>
+{pending && <aside class="development-note" aria-label={locale === 'ja' ? 'バージョンによる違い' : 'Version compatibility'}>
+<strong>{locale === 'ja' ? 'v0.5.3以降の仕様を含みます' : 'Includes v0.5.3+ features'}</strong>
+<p>{locale === 'ja' ? 'CVSSスコア表示・通知の重大度フィルター・GUI定期監視の廃止はv0.5.3以降の変更です。v0.5.2には含まれません。新しい手順はv0.5.3以降で利用してください。' : 'CVSS scores, notification severity filters and removal of GUI scheduling are available in v0.5.3 and later. They are not included in v0.5.2. Use the new instructions with v0.5.3 or later.'}</p>
 </aside>}

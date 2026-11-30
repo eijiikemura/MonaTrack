@@ -48,6 +48,20 @@ test("scan, check, filter and change language", async ({ page }) => {
   await page.getByRole("button", { name: "すべて", exact: true }).click();
   await page.getByRole("button", { name: "詳細: example-package" }).click();
   await expect(page.getByRole("dialog")).toContainText("GHSA-test-example");
+  await expect(
+    page.getByRole("dialog").locator(".cvss-critical").first(),
+  ).toContainText("9.8");
+  await page
+    .getByRole("dialog")
+    .getByText("すべての評価", { exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("NVD");
+  await expect(page.getByRole("dialog")).toContainText("CVSS:3.1/AV:N");
+  await page.screenshot({
+    path: "../../bin/validation/gui-cvss-critical.png",
+    animations: "disabled",
+    fullPage: true,
+  });
   await page.getByRole("button", { name: "閉じる", exact: true }).click();
   await page.screenshot({
     path: "../../bin/validation/gui-results.png",
@@ -108,14 +122,19 @@ test("cancel stops a scan without publishing results", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test("schedule consent and persisted history view", async ({ page }) => {
+test("manual checks and persisted history without GUI scheduling", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "設定", exact: true }).click();
   await page.getByLabel("対象フォルダ").fill("/test/project");
-  await page.getByLabel("定期診断を有効にする").click();
-  await expect(page.getByRole("dialog")).toContainText("OSV.dev");
-  await page.getByRole("button", { name: "同意して有効にする" }).click();
-  await page.getByLabel("診断間隔（分・5〜10080）").fill("30");
+  await expect(page.getByLabel("定期診断を有効にする")).toHaveCount(0);
+  await expect(page.getByLabel("診断間隔（分・5〜10080）")).toHaveCount(0);
+  await expect(
+    page.getByText(
+      "定期診断はCLIをcron・タスクスケジューラから実行してください。GUIは手動操作で診断します。",
+    ),
+  ).toBeVisible();
   await page.getByRole("button", { name: "設定を保存" }).click();
   await expect(
     page.getByText("設定を保存しました", { exact: true }),
@@ -334,4 +353,74 @@ test("Help shows app information and both application and third-party licenses",
     .getByRole("button", { name: "オープンソースライセンス", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText("@mui/material");
+});
+
+test("notification severity is independently saved for Slack and email", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "設定", exact: true }).click();
+  let slack = page.getByRole("group", {
+    name: "Slack通知の重大度",
+    exact: true,
+  });
+  let email = page.getByRole("group", {
+    name: "メール通知の重大度",
+    exact: true,
+  });
+  await expect(slack.getByRole("checkbox").nth(0)).toBeChecked();
+  await expect(slack.getByRole("checkbox").nth(3)).toBeChecked();
+  await expect(email.getByRole("checkbox").nth(4)).not.toBeChecked();
+  await expect(email.getByRole("checkbox").nth(5)).not.toBeChecked();
+  await slack
+    .getByRole("button", { name: "緊急のみ（9.0以上）", exact: true })
+    .click();
+  await email.getByRole("button", { name: "すべて解除", exact: true }).click();
+  await page.getByRole("button", { name: "設定を保存", exact: true }).click();
+  await page.getByRole("button", { name: "ヘルプ", exact: true }).click();
+  await page.getByRole("button", { name: "設定", exact: true }).click();
+  for (let i = 0; i < 6; i++) {
+    if (i === 0) await expect(slack.getByRole("checkbox").nth(i)).toBeChecked();
+    else await expect(slack.getByRole("checkbox").nth(i)).not.toBeChecked();
+    await expect(email.getByRole("checkbox").nth(i)).not.toBeChecked();
+  }
+  await slack.scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: "../../bin/validation/gui-notification-severity.png",
+    animations: "disabled",
+    fullPage: true,
+  });
+});
+
+test("High and Medium presets persist independently", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "設定", exact: true }).click();
+  const slack = page.getByRole("group", {
+    name: "Slack通知の重大度",
+    exact: true,
+  });
+  const email = page.getByRole("group", {
+    name: "メール通知の重大度",
+    exact: true,
+  });
+  await slack
+    .getByRole("button", { name: "7.0以上（重要 / High）", exact: true })
+    .click();
+  await email
+    .getByRole("button", { name: "4.0以上（警告 / Medium）", exact: true })
+    .click();
+  await page.getByRole("button", { name: "設定を保存", exact: true }).click();
+  await page.getByRole("button", { name: "ヘルプ", exact: true }).click();
+  await page.getByRole("button", { name: "設定", exact: true }).click();
+  for (let i = 0; i < 6; i++) {
+    if (i < 2) await expect(slack.getByRole("checkbox").nth(i)).toBeChecked();
+    else await expect(slack.getByRole("checkbox").nth(i)).not.toBeChecked();
+    if (i < 3) await expect(email.getByRole("checkbox").nth(i)).toBeChecked();
+    else await expect(email.getByRole("checkbox").nth(i)).not.toBeChecked();
+  }
+  await page.screenshot({
+    path: "../../bin/validation/gui-cli-only-notifications.png",
+    animations: "disabled",
+    fullPage: true,
+  });
 });

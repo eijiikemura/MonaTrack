@@ -1,6 +1,8 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
 import { FindingStatus, HeldToggle, triageText } from "./Triage";
+import { CVSSDetails, CVSSLegend, PackageCVSS } from "./CVSS";
+import { severityCopy } from "./severity-i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -60,6 +62,7 @@ import type { CheckReport, PackageResult, Settings, State } from "./contracts";
 import { errorKey, reasonKey, translator } from "./i18n";
 import type { Key } from "./i18n";
 import "./styles.css";
+import { defaultNotificationFilters } from "./NotificationSeveritySettings";
 import { AutomationSettings, HistoryPage } from "./Automation";
 import { AssetsPage, AssetsOverview } from "./Assets";
 type Page =
@@ -71,9 +74,7 @@ type Page =
   | "settings"
   | "help";
 const defaults = (): Settings => ({
-  scheduleEnabled: false,
-  scheduleConsent: false,
-  scheduleIntervalMinutes: 60,
+  notificationSeverity: defaultNotificationFilters(),
   slackEnabled: false,
   desktopNotifications: false,
   historyLimit: 100,
@@ -118,12 +119,6 @@ const idle: State = {
   scan: null,
   check: null,
   automation: {
-    enabled: false,
-    suspended: false,
-    nextDueAt: "",
-    lastSuccessAt: "",
-    lastAttemptAt: "",
-    errorCode: "",
     historyProblem: "",
     notificationProblem: "",
     desktopAvailable: false,
@@ -634,15 +629,6 @@ export default function App() {
             )}
             {snapshot.automation?.historyProblem && (
               <Alert severity="error">{t("history_load_failed")}</Alert>
-            )}
-            {snapshot.automation?.enabled && (
-              <Alert severity="info">
-                {t("scheduleActive")} · {t("nextDue")}:{" "}
-                {new Date(snapshot.automation.nextDueAt).toLocaleString(
-                  settings.language,
-                )}{" "}
-                {snapshot.automation.suspended ? t("scheduleSuspended") : ""}
-              </Alert>
             )}
             {snapshot.settingsProblem && (
               <Alert
@@ -1499,12 +1485,16 @@ export default function App() {
                           </ToggleButtonGroup>
                         </Stack>
                       </CardContent>
+                      <CVSSLegend language={settings.language} />
                       <TableContainer>
                         <Table size="small" aria-label={t("packageDetail")}>
                           <TableHead>
                             <TableRow>
                               <TableCell>{t("packageName")}</TableCell>
                               <TableCell>{t("version")}</TableCell>
+                              <TableCell>
+                                {severityCopy(settings.language).maximum}
+                              </TableCell>
                               <TableCell>{t("status")}</TableCell>
                               <TableCell align="right">
                                 {t("details")}
@@ -1545,6 +1535,13 @@ export default function App() {
                                   </TableCell>
                                   <TableCell className="file-path">
                                     {p.version || "—"}
+                                  </TableCell>
+                                  <TableCell>
+                                    <PackageCVSS
+                                      findings={p.findings}
+                                      showHeld={showHeld}
+                                      language={settings.language}
+                                    />
                                   </TableCell>
                                   <TableCell>
                                     {p.skipReason ? (
@@ -2005,8 +2002,12 @@ export default function App() {
                   >
                     <Chip
                       label={f.id}
-                      color={f.suppressed ? "warning" : "error"}
+                      color={f.suppressed ? "warning" : "default"}
                       variant="outlined"
+                    />
+                    <CVSSDetails
+                      assessment={f.cvss}
+                      language={settings.language}
                     />
                     <FindingStatus
                       language={settings.language}

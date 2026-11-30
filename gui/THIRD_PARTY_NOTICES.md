@@ -1,6 +1,6 @@
 # GUI third-party notices
 
-Go production modules: 57; npm production packages: 86.
+Go production modules: 58; npm production packages: 86.
 The complete texts are bundled in `frontend/public/licenses.txt` and the app's Help license viewer.
 Generated with `python3 scripts/update-gui-licenses.py` after GUI `go mod tidy` and `npm ci`.
 No development/test npm dependencies are included. The npm Wails runtime uses the matching v3.1.0 repository MIT text because its tarball omits LICENSE.
@@ -41,6 +41,7 @@ No development/test npm dependencies are included. The npm Wails runtime uses th
 | github.com/opencontainers/go-digest | v1.0.0 | Apache-2.0 |
 | github.com/ossf/osv-schema/bindings/go | v0.0.0-20261026052736-6410c13304f9 | Apache-2.0 |
 | github.com/package-url/packageurl-go | v0.1.7 | MIT |
+| github.com/pandatix/go-cvss | v0.6.4 | MIT |
 | github.com/pierrec/lz4/v4 | v4.1.30 | BSD-3-Clause |
 | github.com/pkg/errors | v0.9.1 | BSD-2-Clause |
 | github.com/pkg/xattr | v0.4.12 | BSD-2-Clause |

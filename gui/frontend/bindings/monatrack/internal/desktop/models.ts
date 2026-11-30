@@ -7,6 +7,9 @@ import * as history$0 from "../history/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as notification$0 from "../notification/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as severity$0 from "../severity/models.js";
 
 export interface AppInfo {
     "name": string;
@@ -17,12 +20,6 @@ export interface AppInfo {
 }
 
 export interface AutomationState {
-    "enabled": boolean;
-    "suspended": boolean;
-    "nextDueAt": string;
-    "lastSuccessAt": string;
-    "lastAttemptAt": string;
-    "errorCode": string;
     "historyProblem": string;
     "notificationProblem": string;
     "desktopAvailable": boolean;
@@ -62,6 +59,7 @@ export interface CheckSummary {
 }
 
 export interface Finding {
+    "cvss": severity$0.Assessment;
     "status"?: string;
     "reason"?: string;
     "suppressed"?: boolean;
@@ -142,12 +140,10 @@ export interface SecretStatus {
 }
 
 export interface Settings {
+    "notificationSeverity": notification$0.ChannelFilters;
     "notificationConditions": notification$0.Conditions;
     "emailEnabled": boolean;
     "smtp": notification$0.SMTPConfig;
-    "scheduleEnabled": boolean;
-    "scheduleIntervalMinutes": number;
-    "scheduleConsent": boolean;
     "slackEnabled": boolean;
     "desktopNotifications": boolean;
     "historyLimit": number;

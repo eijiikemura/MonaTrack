@@ -1,6 +1,7 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
 import { FindingStatus, HeldToggle, triageText } from "./Triage";
+import { CVSSDetails, CVSSLegend } from "./CVSS";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -86,6 +87,7 @@ function DiagnosisDetail({
       {!editable && (
         <Alert severity="info">{triageText(language)("historical")}</Alert>
       )}
+      <CVSSLegend language={language} />
       <HeldToggle
         language={language}
         count={d.report.summary?.suppressed ?? 0}
@@ -104,9 +106,12 @@ function DiagnosisDetail({
               .filter((f) => showHeld || !f.suppressed)
               .map((f) => (
                 <Box key={f.id}>
-                  <Typography color={f.suppressed ? "warning.main" : "error"}>
+                  <Typography
+                    color={f.suppressed ? "warning.main" : "text.primary"}
+                  >
                     {f.id} · {f.summary}
                   </Typography>
+                  <CVSSDetails assessment={f.cvss} language={language} />
                   {editable && (
                     <FindingStatus
                       language={language}

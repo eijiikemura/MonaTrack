@@ -25,14 +25,14 @@ export const ja = {
   helpManage:
     "管理対象・脆弱性・診断履歴を確認します。対応を保留・リスク受容にする場合は理由を記録し、以後の要対応表示・通知から除外できます。",
   helpLimits:
-    "検出ゼロは安全を保証しません。未照合・取得漏れを確認してください。Windows収集は実験的で、埋込ライブラリ等の完全収集には対応していません。定期診断は保存済みSBOMを照合するため、構成の変更後は再収集してください。",
+    "検出ゼロは安全を保証しません。未照合・取得漏れを確認してください。Windows収集は実験的で、埋込ライブラリ等の完全収集には対応していません。構成の変更後は再収集してください。定期診断はCLIをcron・タスクスケジューラから実行します。",
   thirdPartyHelp:
     "依存するソフトウェアには、それぞれのライセンスが適用されます。ライセンス全文はアプリに同梱しています。",
   appInfoFailed:
     "アプリ情報を読み込めませんでした。ヘルプを開き直してください。",
   systemScan: "このPCのインストール済みソフトを収集",
   systemScanHelp:
-    "Windowsの登録情報／LinuxのパッケージDBをオフラインで読み取ります。埋込ライブラリ・未管理ソフト等は取得できません。Windowsは実験的対応です。結果を保存し、下の診断ボタンからOSV照合できます。定期診断は保存済みSBOMを照合するため、構成の更新時は再収集してください。",
+    "Windowsの登録情報／LinuxのパッケージDBをオフラインで読み取ります。埋込ライブラリ・未管理ソフト等は取得できません。Windowsは実験的対応です。結果を保存し、下の診断ボタンからOSV照合できます。構成の更新時は再収集してください。",
   system_scan_unsupported:
     "PC全体の収集はWindows／Linuxで利用できます。このOSではフォルダスキャンをご利用ください。",
   assets: "管理対象",
@@ -77,18 +77,16 @@ export const ja = {
     "SMTP認証に失敗しました。認証方式と資格情報を確認してください。",
   smtp_rejected: "SMTPサーバーが送信元・宛先・メッセージを拒否しました。",
   smtp_message_too_large: "メール本文が送信上限を超えました。",
+  notification_filter_invalid:
+    "通知の重大度設定が不正です。通知するカテゴリを確認してください。",
   notification_not_configured: "通知方式が有効になっていません。",
   testNotificationRecord: "テスト通知",
 
   history: "診断履歴",
-  automationTitle: "定期診断",
+  automationTitle: "履歴と通知",
   automationHelp:
-    "GUI起動中だけ、有効な管理対象の最新SBOMをすべて診断します。既定フォルダがあれば再スキャンします。最小化中は継続し、GUI終了時に停止します。",
-  scheduleEnabled: "定期診断を有効にする",
-  scheduleInterval: "診断間隔（分・5〜10080）",
+    "定期診断はCLIをcron・タスクスケジューラから実行してください。GUIは手動操作で診断します。",
   historyLimit: "履歴の保持件数（1〜200）",
-  scheduleScopeHelp:
-    "対象フォルダ・除外範囲は上のスキャン既定値を使用します。スリープ中は停止し、復帰時や起動時に期限切れなら再診断します。対象や除外範囲を変更すると別の履歴として比較します。",
   notificationsTitle: "通知",
   notificationsHelp:
     "新規検出を通知します。送信済みの検出は再通知せず、明確な送信失敗のみ次回診断時に再試行します。通信結果が不明な通知は重複防止のため自動再送しません。",
@@ -103,10 +101,6 @@ export const ja = {
   secretMissing: "Webhook未登録",
   secretSaved: "秘密情報をOSの資格情報ストアに保存しました",
   desktopNotifications: "Windowsデスクトップ通知を許可・有効化",
-  scheduleConsentTitle: "定期診断の外部照合を許可",
-  scheduleConsentBody:
-    "下の対象を繰り返しスキャンし、照合可能な公開OSSの名前・バージョン・エコシステムをOSV.devへ送信します。有効化後、設定を保存すると開始します。Slack通知を有効にした場合は検出件数・脆弱性IDをSlackへ送信します。",
-  agreeSchedule: "同意して有効にする",
   historyHelp:
     "診断結果とSBOMをこの端末に保存します。日時をクリックすると差分と通知状況を確認できます。",
   refreshHistory: "履歴を再読込",
@@ -124,9 +118,6 @@ export const ja = {
   historyDiffHelp:
     "同じ取得範囲の前回成功結果と比較します。パッケージが消えた場合・未照合・部分取得は未確認として扱い、解消とは判定しません。「解消済み」は今回の照合結果に検出がないことを表し、安全を保証しません。",
   vulnerabilityID: "脆弱性ID",
-  scheduleActive: "定期診断を実行中",
-  nextDue: "次回期限",
-  scheduleSuspended: "スリープ中",
   notificationProblem: "診断は保存済みですが通知を完了できませんでした",
   history_load_failed:
     "診断履歴を読み込めません。データの破損や権限を確認してください。履歴を保護するため診断を停止しています。",
@@ -137,8 +128,6 @@ export const ja = {
     "履歴の保存上限に達しました。データをバックアップして整理してください。",
   notification_history_failed:
     "通知履歴を保存できません。重複防止のため送信を停止しました。",
-  schedule_consent_required:
-    "定期診断には絶対パスの対象フォルダと外部照合への同意が必要です。",
   webhook_invalid: "Slack公式のHTTPS Incoming Webhook URLを指定してください。",
   secret_unavailable:
     "OSの資格情報ストアを利用できません。LinuxではSecret Serviceとロック解除済みのキーリングが必要です。",
@@ -276,7 +265,7 @@ export const ja = {
     "設定ファイルを読み込めなかったため、既定値で起動しました。「設定を保存」で明示的に置き換えられます。",
   privacyTitle: "ネットワークと保存",
   privacyBody:
-    "定期診断と通知は設定した場合だけ実行します。診断結果・SBOM・通知履歴はこの端末に保存します。Webhook URLはOSの資格情報ストアに保存します。",
+    "GUI診断は手動で実行し、定期実行はCLIを使用します。通知は設定した場合だけ送信します。診断結果・SBOM・通知履歴はこの端末に保存します。Webhook URLはOSの資格情報ストアに保存します。",
   rowsPerPage: "表示行数",
   emptyFilter: "条件に一致する項目がありません",
   loading: "読み込み中…",
@@ -349,14 +338,14 @@ export const en: Record<Key, string> = {
   helpManage:
     "Review assets, vulnerabilities and diagnosis history. Record a reason to defer or accept a finding's risk and exclude it from actionable views and alerts.",
   helpLimits:
-    "Zero findings do not guarantee safety. Review unmatched packages and collection gaps. Windows inventory is experimental; complete collection of embedded libraries is unsupported. Scheduled GUI checks use saved SBOMs: collect again after configuration changes.",
+    "Zero findings do not guarantee safety. Review unmatched packages and collection gaps. Windows inventory is experimental; complete collection of embedded libraries is unsupported. Collect again after configuration changes. For recurring checks, run the CLI from cron or Task Scheduler.",
   thirdPartyHelp:
     "Dependencies retain their respective licenses. Complete license texts are bundled with this app.",
   appInfoFailed:
     "App information could not be loaded. Reopen Help to try again.",
   systemScan: "Collect installed software on this PC",
   systemScanHelp:
-    "Reads Windows registration or Linux package databases offline. Embedded libraries and unmanaged software may be absent. Windows support is experimental. Save results and use the diagnosis button below for OSV matching. Scheduled checks use saved SBOMs; collect again after configuration changes.",
+    "Reads Windows registration or Linux package databases offline. Embedded libraries and unmanaged software may be absent. Windows support is experimental. Save results and use the diagnosis button below for OSV matching. Collect again after configuration changes.",
   system_scan_unsupported:
     "System inventory is available on Windows/Linux. Use folder scanning on this OS.",
   assets: "Assets",
@@ -402,18 +391,16 @@ export const en: Record<Key, string> = {
     "SMTP authentication failed. Check mechanism and credentials.",
   smtp_rejected: "SMTP server rejected the sender, a recipient or the message.",
   smtp_message_too_large: "Email body exceeds the size limit.",
+  notification_filter_invalid:
+    "Invalid notification severity settings. Review the selected categories.",
   notification_not_configured: "No notification channel is enabled.",
   testNotificationRecord: "Test notification",
 
   history: "Diagnosis history",
-  automationTitle: "Scheduled checks",
+  automationTitle: "History and notifications",
   automationHelp:
-    "Rescan the default target and query OSV.dev while the GUI is running, including while minimized. Closing the GUI stops checks.",
-  scheduleEnabled: "Enable scheduled checks",
-  scheduleInterval: "Interval (minutes, 5–10080)",
+    "For recurring checks, run the CLI from cron or Task Scheduler. GUI checks start through manual actions.",
   historyLimit: "Retained history entries (1–200)",
-  scheduleScopeHelp:
-    "Uses the default target and exclusions above. Checks pause during sleep and catch up when overdue at wake or launch. Changes to the target or exclusions create a separate comparison scope.",
   notificationsTitle: "Notifications",
   notificationsHelp:
     "Notify newly detected findings. Delivered findings are not repeated. Definite failures can retry on the next check. Ambiguous deliveries are never automatically replayed.",
@@ -428,10 +415,6 @@ export const en: Record<Key, string> = {
   secretMissing: "Webhook not registered",
   secretSaved: "Secret saved in the OS credential store",
   desktopNotifications: "Authorize and enable Windows desktop notifications",
-  scheduleConsentTitle: "Allow recurring external queries",
-  scheduleConsentBody:
-    "Repeatedly scan the target below and send identifiable public OSS names, versions and ecosystems to OSV.dev. Save settings to start. Enabling Slack sends finding counts and vulnerability IDs to Slack.",
-  agreeSchedule: "Agree and enable",
   historyHelp:
     "Diagnosis results and SBOMs are saved on this device. Select a timestamp to inspect changes and delivery status.",
   refreshHistory: "Reload history",
@@ -449,9 +432,6 @@ export const en: Record<Key, string> = {
   historyDiffHelp:
     "Compared with the previous successful check of the same scope. Missing packages, unmatched copies and partial scans remain unverified. Resolved means the current query returned no finding; it does not guarantee safety.",
   vulnerabilityID: "Vulnerability ID",
-  scheduleActive: "Scheduled checks enabled",
-  nextDue: "Next due",
-  scheduleSuspended: "Sleeping",
   notificationProblem: "Diagnosis saved; notification incomplete",
   history_load_failed:
     "Cannot read history. Check corruption and permissions. Checks are paused to protect history.",
@@ -461,8 +441,6 @@ export const en: Record<Key, string> = {
     "History storage limit reached. Back up and maintain the stored data.",
   notification_history_failed:
     "Cannot save notification history. Sending stopped to prevent duplicates.",
-  schedule_consent_required:
-    "Scheduled checks require an absolute target path and consent to external queries.",
   webhook_invalid: "Enter an official HTTPS Slack Incoming Webhook URL.",
   secret_unavailable:
     "OS credential store unavailable. Linux requires Secret Service and an unlocked keyring.",
@@ -600,7 +578,7 @@ export const en: Record<Key, string> = {
     "Settings could not be loaded. Defaults are in use. Save settings to explicitly replace the file.",
   privacyTitle: "Network and storage",
   privacyBody:
-    "Scheduled checks and notifications require opt-in. Results, SBOM snapshots and notification history are saved on this device. Webhook URLs are kept in the OS credential store.",
+    "GUI checks are started manually; recurring checks use the CLI. Notifications require opt-in. Results, SBOM snapshots and notification history are saved on this device. Webhook URLs are kept in the OS credential store.",
   rowsPerPage: "Rows per page",
   emptyFilter: "No items match your filter",
   loading: "Loading…",
@@ -684,7 +662,6 @@ export function errorKey(error: unknown): Key {
     "history_not_found",
     "history_full",
     "notification_history_failed",
-    "schedule_consent_required",
     "webhook_invalid",
     "secret_unavailable",
     "notification_unavailable",

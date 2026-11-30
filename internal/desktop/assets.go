@@ -3,19 +3,15 @@
 package desktop
 
 import (
-	"bytes"
 	"context"
 	"errors"
-	spdxjson "github.com/spdx/tools-golang/json"
 	"io"
 	"monatrack/internal/assets"
 	"monatrack/internal/history"
 	"monatrack/internal/notification"
-	"monatrack/internal/scanner"
 	"monatrack/internal/storage"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 )
 
@@ -35,9 +31,6 @@ func (s *Service) initAssets() {
 	if e := s.assetStore().Ensure(ctx); e != nil {
 		s.historyProblem = e.Error()
 		return
-	}
-	if c, e := s.assetStore().Read(ctx); e == nil && c.LastBatchAt != nil {
-		s.lastSuccess["assets-all"] = *c.LastBatchAt
 	}
 }
 func (s *Service) GetAssets() (assets.Overview, error) {
@@ -117,8 +110,8 @@ func (s *Service) StartAssetCheck(request assets.CheckRequest) error {
 	settings := s.GetSettings()
 	return s.launchTask("assets-check", settings.CheckTimeoutSeconds, recordMeta{}, func(ctx context.Context) (taskResult, error) { return s.assetBatch(ctx, request, settings) })
 }
-func (s *Service) assetBatch(ctx context.Context, request assets.CheckRequest, settings Settings, additional ...history.Record) (taskResult, error) {
-	records := append([]history.Record{}, additional...)
+func (s *Service) assetBatch(ctx context.Context, request assets.CheckRequest, settings Settings) (taskResult, error) {
+	records := []history.Record{}
 	if c, e := s.assetStore().Read(ctx); e == nil {
 		total := 0
 		enabled := map[string]bool{}
@@ -148,7 +141,7 @@ func (s *Service) assetBatch(ctx context.Context, request assets.CheckRequest, s
 	s.mu.Lock()
 	s.notificationProblem = ""
 	s.mu.Unlock()
-	manager := notification.Manager{Store: s.store, Notifiers: s.notifiers(settings), Conditions: settings.NotificationConditions, Language: settings.Language}
+	manager := notification.Manager{Store: s.store, Notifiers: s.notifiers(settings), Conditions: settings.NotificationConditions, Filters: settings.NotificationSeverity, Language: settings.Language}
 	for _, o := range manager.DeliverBatch(ctx, records) {
 		if o.Status != "sent" {
 			s.setNotificationProblem(o.ErrorCode)
@@ -162,9 +155,6 @@ func (s *Service) assetBatch(ctx context.Context, request assets.CheckRequest, s
 	}
 	return taskResult{commit: func() error {
 		s.historyProblem = ""
-		if request.All && len(batch.Items) > 0 {
-			s.lastSuccess["assets-all"] = time.Now().UTC()
-		}
 		return nil
 	}}, nil
 }
@@ -173,68 +163,6 @@ func (s *Service) assetBatch(ctx context.Context, request assets.CheckRequest, s
 func (s *Service) registerLocal(ctx context.Context, data []byte, scope, name string) (assets.SBOM, error) {
 	return s.assetStore().RegisterCurrent(ctx, localImport(scope, name), data, scope)
 }
-func (s *Service) managedSchedule() bool {
-	c, e := s.assetStore().Read(s.ctx)
-	if e != nil {
-		return false
-	}
-	for _, a := range c.Assets {
-		if a.ID != assets.LocalID && a.Enabled {
-			return true
-		}
-	}
-	count := 0
-	for _, b := range c.SBOMs {
-		if b.Active {
-			count++
-		}
-	}
-	return count > 0
-}
-func (s *Service) startManagedScheduled(settings Settings) error {
-	return s.launchTask("scheduled", settings.ScanTimeoutSeconds+settings.CheckTimeoutSeconds, recordMeta{}, func(ctx context.Context) (taskResult, error) {
-		var scanProblem error
-		extra := []history.Record{}
-		if filepath.IsAbs(settings.DefaultTarget) {
-			started := time.Now().UTC()
-			scanCtx, stop := context.WithTimeout(ctx, time.Duration(settings.ScanTimeoutSeconds)*time.Second)
-			scan, e := s.scanFn(scanCtx, scanner.Options{Target: settings.DefaultTarget, Exclude: settings.ExcludedDirectories, Extractors: strings.Split(scanner.DefaultExtractors, ","), MaxFileSize: int64(settings.MaxFileSizeMB) << 20, MaxInodes: settings.MaxInodes})
-			stop()
-			if ctx.Err() != nil {
-				return taskResult{}, ctx.Err()
-			}
-			if e == nil {
-				var buf bytes.Buffer
-				if spdxjson.Write(scan.Document, &buf) != nil {
-					return taskResult{}, errors.New("sbom_invalid")
-				}
-				if _, e = s.registerLocal(ctx, buf.Bytes(), scanScope(scan), scan.Coverage.Target); e != nil {
-					return taskResult{}, e
-				}
-				s.mu.Lock()
-				s.scan = scan
-				s.scanView = scanSummary(scan)
-				s.mu.Unlock()
-			} else {
-				scanProblem = errors.New("scan_failed")
-				r, e := s.store.Commit(ctx, history.Record{AssetID: assets.LocalID, AssetName: "Local PC", Scope: scheduleScope(settings), Source: settings.DefaultTarget, Status: "failed", ErrorCode: "scan_failed", Scheduled: true, StartedAt: started, CompletedAt: time.Now().UTC()}, nil, settings.HistoryLimit)
-				if e != nil {
-					return taskResult{}, e
-				}
-				extra = append(extra, r)
-			}
-		}
-		result, e := s.assetBatch(ctx, assets.CheckRequest{All: true, AllowNetwork: true, Scheduled: true}, settings, extra...)
-		if e != nil {
-			return taskResult{}, e
-		}
-		if scanProblem != nil {
-			return taskResult{}, scanProblem
-		}
-		return result, nil
-	})
-}
-
 func (s *Service) GetAssetResults(id string) ([]HistoryDetail, error) {
 	ctx, stop := context.WithTimeout(s.ctx, 5*time.Second)
 	defer stop()

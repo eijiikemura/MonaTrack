@@ -64,7 +64,12 @@ func (m Manager) DeliverBatch(ctx context.Context, records []history.Record) []O
 		for _, r := range records {
 			r = rules.Record(r)
 			r.Changes = rules.NotificationChanges(r)
-			cc := candidates(r, db, n.Name(), m.Conditions)
+			getAssessment := newAssessmentLookup(r)
+			cc, filterErr := m.filterCandidates(getAssessment, candidates(r, db, n.Name(), m.Conditions), n.Name())
+			if filterErr != nil {
+				out = append(out, Outcome{n.Name(), "failed", "notification_filter_invalid"})
+				break
+			}
 			if len(cc) == 0 {
 				continue
 			}
@@ -77,7 +82,7 @@ func (m Manager) DeliverBatch(ctx context.Context, records []history.Record) []O
 				continue
 			}
 			reserved = append(reserved, reservation{r, claimed})
-			message.Groups = append(message.Groups, makeMessage(r, claimed, m.Language))
+			message.Groups = append(message.Groups, makeMessage(r, claimed, m.Language, getAssessment))
 		}
 		if len(reserved) == 0 {
 			stop()

@@ -14,8 +14,10 @@ import (
 	"monatrack/internal/config"
 	"monatrack/internal/history"
 	"monatrack/internal/notification"
+	"monatrack/internal/osv"
 	"monatrack/internal/sbom"
 	"monatrack/internal/scanner"
+	"monatrack/internal/severity"
 	"monatrack/internal/storage"
 	"monatrack/internal/triage"
 	"monatrack/internal/vulnerability"
@@ -24,6 +26,7 @@ import (
 )
 
 var Version = app.Version
+
 const usage = "Usage: monatrack doctor [--json] | monatrack history list|show | monatrack scan --system --output <new-file> [--register] [--json] | monatrack check --system [--json] | monatrack scan --target <folder> --output <new-file> | monatrack check --sbom <file> [--timeout 2m] [--config <yaml-or-json>] [--notify] | monatrack check --asset <id> | monatrack check --all | monatrack assets list|add|edit|delete | monatrack sbom import|list|show|export | monatrack findings list|set|history | monatrack version"
 
 func Run(ctx context.Context, args []string, out, errOut io.Writer, client vulnerability.Querier) int {
@@ -195,7 +198,7 @@ func Run(ctx context.Context, args []string, out, errOut io.Writer, client vulne
 			}
 		}
 		if *notify {
-			manager := notification.Manager{Store: store, Notifiers: cliNotifiers(*options), Conditions: options.Notifications.Conditions, Language: options.Language}
+			manager := notification.Manager{Store: store, Notifiers: cliNotifiers(*options), Conditions: options.Notifications.Conditions, Filters: notification.ChannelFilters{Slack: options.Notifications.Slack.Severity, Email: options.Notifications.Email.Severity}, Language: options.Language}
 			sendCtx, cancel := context.WithTimeout(parentCtx, 65*time.Second)
 			outcomes := manager.Deliver(sendCtx, saved)
 			cancel()
@@ -290,7 +293,7 @@ func Run(ctx context.Context, args []string, out, errOut io.Writer, client vulne
 				continue
 			}
 			findings++
-			fmt.Fprintf(out, "  %q %q\n", v.ID, v.Summary)
+			fmt.Fprintf(out, "  %q %q | %s\n", v.ID, v.Summary, severity.Text(severity.Evaluate(v, osv.Package{Name: p.QueryName, Ecosystem: p.Ecosystem})))
 		}
 	}
 	fmt.Fprintf(out, "Packages: %d; matched: %d; unmatched: %d; findings (package/ID): %d\n", len(packages), matched, skipped, findings)

@@ -24,7 +24,7 @@ func (f *fakeNotifier) Notify(_ context.Context, m Message) Result {
 	return f.result
 }
 func diagnosis() vulnerability.Report {
-	return vulnerability.Report{CompletedAt: time.Now().UTC(), Results: []vulnerability.Result{{Package: sbom.Package{Name: "demo", QueryName: "demo", Version: "1.0", Ecosystem: "npm"}, Vulnerabilities: []osv.Vulnerability{{ID: "GHSA-demo", Severity: []osv.Severity{{Type: "CVSS_V3", Score: "vector"}}}, {ID: "GHSA-second"}}}}}
+	return vulnerability.Report{CompletedAt: time.Now().UTC(), Results: []vulnerability.Result{{Package: sbom.Package{Name: "demo", QueryName: "demo", Version: "1.0", Ecosystem: "npm"}, Vulnerabilities: []osv.Vulnerability{{ID: "GHSA-demo", Severity: []osv.Severity{{Type: "CVSS_V3", Score: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}}}, {ID: "GHSA-second", Severity: []osv.Severity{{Type: "CVSS_V3", Score: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}}}}}}}
 }
 func commitDiagnosis(t *testing.T, store history.Store, status string) *history.Record {
 	t.Helper()
@@ -98,5 +98,18 @@ func TestManagerConditionsInitialDetectionAndUnknown(t *testing.T) {
 	r = commitDiagnosis(t, fresh, "completed")
 	if len(m.Deliver(ctx, *r)) != 0 {
 		t.Fatal("old unnotified known findings sent")
+	}
+}
+
+func TestNotificationCVSSMatchesPackageAndEcosystem(t *testing.T) {
+	vector := "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+	rows := []vulnerability.Result{}
+	for _, eco := range []string{"npm", "PyPI"} {
+		rows = append(rows, vulnerability.Result{Package: sbom.Package{Name: "demo", QueryName: "demo", Version: "1", Ecosystem: eco}, Vulnerabilities: []osv.Vulnerability{{ID: "CVE-example", Affected: []osv.Affected{{Package: osv.Package{Name: "demo", Ecosystem: eco}, Severity: []osv.Severity{{Type: "CVSS_V3", Score: vector}}}}}}})
+	}
+	rows[1].Vulnerabilities[0].Affected[0].Severity[0].Score = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N"
+	m := makeMessage(history.Record{Report: &vulnerability.Report{Results: rows}}, []history.Change{{ID: "CVE-example", Package: "demo", Identity: "npm:demo", Versions: []string{"1"}, State: "new"}}, "en")
+	if len(m.Findings) != 1 || m.Findings[0].Severity != "CVSS 3.1 base 9.8 (Critical)" {
+		t.Fatalf("%+v", m)
 	}
 }

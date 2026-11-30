@@ -7,10 +7,9 @@ import (
 	"monatrack/internal/assets"
 	"monatrack/internal/osv"
 	"testing"
-	"time"
 )
 
-func TestManagedAssetsAndScheduleWithoutLocalScan(t *testing.T) {
+func TestManagedAssetsManualCheckWithoutLocalScan(t *testing.T) {
 	s := newTestService(t, func(context.Context, osv.Query) ([]osv.Vulnerability, error) {
 		return []osv.Vulnerability{{ID: "GHSA-test"}}, nil
 	})
@@ -25,13 +24,9 @@ func TestManagedAssetsAndScheduleWithoutLocalScan(t *testing.T) {
 	if e = s.StartAssetCheck(assets.CheckRequest{AssetID: a.ID}); e == nil {
 		t.Fatal("network consent bypassed")
 	}
-	st := s.GetSettings()
-	st.ScheduleEnabled = true
-	st.ScheduleConsent = true
-	if e = s.SaveSettings(st); e != nil {
+	if e = s.StartAssetCheck(assets.CheckRequest{All: true, AllowNetwork: true}); e != nil {
 		t.Fatal(e)
 	}
-	s.schedulerTick(time.Now())
 	if j := awaitJob(t, s); j.Status != "completed" {
 		t.Fatal(j)
 	}
@@ -53,7 +48,7 @@ func TestManagedAssetsAndScheduleWithoutLocalScan(t *testing.T) {
 	}
 }
 
-func TestScheduledLocalScanFailureDoesNotSkipExternalAssets(t *testing.T) {
+func TestManualAssetCheckDoesNotScanDefaultFolder(t *testing.T) {
 	calls := 0
 	s := newTestService(t, func(context.Context, osv.Query) ([]osv.Vulnerability, error) { calls++; return nil, nil })
 	a, e := s.SaveAsset(assets.AssetInput{Name: "External", Type: "linux-server", Enabled: true})
@@ -65,13 +60,13 @@ func TestScheduledLocalScanFailureDoesNotSkipExternalAssets(t *testing.T) {
 	}
 	st := s.GetSettings()
 	st.DefaultTarget = "/nonexistent-monatrack-test-folder"
-	st.ScheduleEnabled = true
-	st.ScheduleConsent = true
 	if e = s.SaveSettings(st); e != nil {
 		t.Fatal(e)
 	}
-	s.schedulerTick(time.Now())
-	if j := awaitJob(t, s); j.Status != "failed" || j.ErrorCode != "scan_failed" || calls != 1 {
+	if e = s.StartAssetCheck(assets.CheckRequest{All: true, AllowNetwork: true}); e != nil {
+		t.Fatal(e)
+	}
+	if j := awaitJob(t, s); j.Status != "completed" || calls != 1 {
 		t.Fatal(j, calls)
 	}
 	rr, e := s.GetAssetResults(a.ID)

@@ -18,13 +18,15 @@ type SecretRef struct {
 	File string `json:"file,omitempty" yaml:"file,omitempty"`
 }
 type Slack struct {
-	Enabled bool      `json:"enabled" yaml:"enabled"`
-	Webhook SecretRef `json:"webhook" yaml:"webhook"`
+	Severity notification.SeverityFilter `json:"severity" yaml:"severity"`
+	Enabled  bool                        `json:"enabled" yaml:"enabled"`
+	Webhook  SecretRef                   `json:"webhook" yaml:"webhook"`
 }
 type Email struct {
-	Enabled  bool                    `json:"enabled" yaml:"enabled"`
-	SMTP     notification.SMTPConfig `json:"smtp" yaml:"smtp"`
-	Password SecretRef               `json:"password" yaml:"password"`
+	Severity notification.SeverityFilter `json:"severity" yaml:"severity"`
+	Enabled  bool                        `json:"enabled" yaml:"enabled"`
+	SMTP     notification.SMTPConfig     `json:"smtp" yaml:"smtp"`
+	Password SecretRef                   `json:"password" yaml:"password"`
 }
 type Notifications struct {
 	Conditions notification.Conditions `json:"conditions" yaml:"conditions"`
@@ -40,7 +42,7 @@ type Config struct {
 }
 
 func Defaults() Config {
-	return Config{SchemaVersion: 1, Language: "ja", HistoryLimit: 100, Notifications: Notifications{Conditions: notification.DefaultConditions()}}
+	return Config{SchemaVersion: 1, Language: "ja", HistoryLimit: 100, Notifications: Notifications{Conditions: notification.DefaultConditions(), Slack: Slack{Severity: notification.DefaultSeverityFilter()}, Email: Email{Severity: notification.DefaultSeverityFilter()}}}
 }
 func Load(path string) (Config, error) {
 	c := Defaults()
@@ -76,6 +78,9 @@ func Load(path string) (Config, error) {
 		}
 	}
 	if c.SchemaVersion != 1 || (c.Language != "ja" && c.Language != "en") || c.HistoryLimit < 1 || c.HistoryLimit > 200 || !validRef(c.Notifications.Slack.Webhook) || !validRef(c.Notifications.Email.Password) {
+		return c, errors.New("config_invalid")
+	}
+	if c.Notifications.Slack.Severity.Validate() != nil || c.Notifications.Email.Severity.Validate() != nil {
 		return c, errors.New("config_invalid")
 	}
 	if c.Notifications.Email.Enabled && c.Notifications.Email.SMTP.Validate() != nil {

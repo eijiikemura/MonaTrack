@@ -169,7 +169,7 @@ describe("desktop workflows", () => {
     }));
 });
 
-it("requires recurring consent and keeps secrets out of settings", async () => {
+it("removes GUI scheduling controls and keeps secrets out of settings", async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.click(screen.getByRole("button", { name: "設定", exact: true }));
@@ -177,10 +177,13 @@ it("requires recurring consent and keeps secrets out of settings", async () => {
     expect(screen.getByRole("button", { name: "設定を保存" })).toBeEnabled(),
   );
   await user.type(screen.getByLabelText("対象フォルダ"), "/scheduled");
-  await user.click(screen.getByLabelText("定期診断を有効にする"));
-  expect(screen.getByRole("dialog")).toHaveTextContent("OSV.dev");
+  expect(
+    screen.queryByLabelText("定期診断を有効にする"),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByLabelText("診断間隔（分・5〜10080）"),
+  ).not.toBeInTheDocument();
   expect(calls.saves).toHaveLength(0);
-  await user.click(screen.getByRole("button", { name: "同意して有効にする" }));
   await user.type(
     screen.getByLabelText("Slack Incoming Webhook URL"),
     "https://hooks.slack.com/services/TEST/ONLY/NOTREAL",
@@ -192,11 +195,11 @@ it("requires recurring consent and keeps secrets out of settings", async () => {
   await user.click(screen.getByRole("button", { name: "設定を保存" }));
   await waitFor(() => expect(calls.saves).toHaveLength(1));
   expect(calls.saves[0]).toMatchObject({
-    scheduleEnabled: true,
-    scheduleConsent: true,
     defaultTarget: "/scheduled",
   });
   expect(JSON.stringify(calls.saves)).not.toContain("hooks.slack.com");
+  expect(calls.saves[0]).not.toHaveProperty("scheduleEnabled");
+  expect(calls.saves[0]).not.toHaveProperty("scheduleIntervalMinutes");
 });
 
 it("saves SMTP settings and secrets separately, with explicit test-send confirmation", async () => {

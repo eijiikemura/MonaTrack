@@ -52,12 +52,6 @@ func DataPath() (string, error) {
 }
 
 type AutomationState struct {
-	Enabled             bool   `json:"enabled"`
-	Suspended           bool   `json:"suspended"`
-	NextDueAt           string `json:"nextDueAt"`
-	LastSuccessAt       string `json:"lastSuccessAt"`
-	LastAttemptAt       string `json:"lastAttemptAt"`
-	ErrorCode           string `json:"errorCode"`
 	HistoryProblem      string `json:"historyProblem"`
 	NotificationProblem string `json:"notificationProblem"`
 	DesktopAvailable    bool   `json:"desktopAvailable"`

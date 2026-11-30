@@ -8,11 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"monatrack/internal/osv"
-	"monatrack/internal/scanner"
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
 )
 
 func TestHistoryRestorationAndNotificationFailureIndependent(t *testing.T) {
@@ -73,56 +71,6 @@ func TestSuccessfulNotificationDeduplicatesAfterRestart(t *testing.T) {
 		t.Fatal("repeat delivered notification", calls)
 	}
 }
-func TestSchedulerSleepBusyOverdueAndShutdown(t *testing.T) {
-	client := queryFunc(func(context.Context, osv.Query) ([]osv.Vulnerability, error) { return nil, nil })
-	s := newTestService(t, client)
-	st := s.GetSettings()
-	target, e := filepath.Abs("../../testdata/scan-project")
-	if e != nil {
-		t.Fatal(e)
-	}
-	st.DefaultTarget = target
-	st.ScheduleEnabled = true
-	st.ScheduleConsent = true
-	st.ScheduleIntervalMinutes = 5
-	if e = s.SaveSettings(st); e != nil {
-		t.Fatal(e)
-	}
-	count := 0
-	s.scanFn = func(c context.Context, o scanner.Options) (*scanner.Result, error) {
-		count++
-		return scanner.Scan(c, o)
-	}
-	s.SystemWillSleep()
-	s.schedulerTick(time.Now())
-	if count != 0 {
-		t.Fatal("scanned during sleep")
-	}
-	s.SystemDidWake()
-	if j := awaitJob(t, s); j.Status != "completed" || count != 1 {
-		t.Fatal(j, count)
-	}
-	s.schedulerTick(time.Now())
-	if count != 1 {
-		t.Fatal("interval ignored")
-	}
-	s.schedulerTick(time.Now().Add(6 * time.Minute))
-	if j := awaitJob(t, s); j.Status != "completed" || count != 2 {
-		t.Fatal(j, count)
-	}
-	s.ServiceShutdown()
-	s.schedulerTick(time.Now().Add(time.Hour))
-	if count != 2 {
-		t.Fatal("ran after close")
-	}
-	restart := New(context.Background(), s.settingsPath, Dialogs{}, client)
-	defer restart.ServiceShutdown()
-	restart.schedulerTick(time.Now())
-	if restart.GetState().Job.Status != "idle" {
-		t.Fatal("last successful time lost")
-	}
-}
-
 func TestFailureNotificationsAndConditionMigration(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	old := DefaultSettings()

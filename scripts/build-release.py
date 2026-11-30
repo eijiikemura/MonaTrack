@@ -22,8 +22,9 @@ def run(*args, cwd=ROOT, env=None):
 
 
 def bundle(stage):
-    for name in ('LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md'):
+    for name in ('LICENSE', 'README.md', 'README.en.md', 'THIRD_PARTY_NOTICES.md'):
         shutil.copy2(ROOT / name, stage / name)
+    shutil.copytree(ROOT / 'assets/readme', stage / 'assets/readme')
     shutil.copytree(ROOT / 'third_party/licenses', stage / 'third_party/licenses')
     goroot = Path(subprocess.check_output(['go', 'env', 'GOROOT'], text=True).strip())
     for name in ('LICENSE', 'PATENTS'):

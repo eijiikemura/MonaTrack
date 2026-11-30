@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package desktop
 
+import "monatrack/internal/severity"
+
 type Job struct {
 	ID          int    `json:"id"`
 	Kind        string `json:"kind"`
@@ -54,12 +56,13 @@ type CheckSummary struct {
 	UniqueVulnerabilities int    `json:"uniqueVulnerabilities"`
 }
 type Finding struct {
-	Status     string   `json:"status,omitempty"`
-	Reason     string   `json:"reason,omitempty"`
-	Suppressed bool     `json:"suppressed,omitempty"`
-	ID         string   `json:"id"`
-	Summary    string   `json:"summary"`
-	Aliases    []string `json:"aliases"`
+	CVSS       severity.Assessment `json:"cvss"`
+	Status     string              `json:"status,omitempty"`
+	Reason     string              `json:"reason,omitempty"`
+	Suppressed bool                `json:"suppressed,omitempty"`
+	ID         string              `json:"id"`
+	Summary    string              `json:"summary"`
+	Aliases    []string            `json:"aliases"`
 }
 type PackageResult struct {
 	Suppressed int       `json:"suppressed,omitempty"`

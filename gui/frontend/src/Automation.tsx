@@ -23,6 +23,12 @@ import {
   Typography,
 } from "@mui/material";
 import { EmailSettings } from "./EmailSettings";
+import {
+  NotificationSeveritySettings,
+  defaultNotificationFilters,
+} from "./NotificationSeveritySettings";
+import { CVSSDetails, CVSSLegend } from "./CVSS";
+import { severityCopy } from "./severity-i18n";
 import { api } from "@/api";
 import type { Settings, HistoryDetail, HistorySummary } from "./contracts";
 import { translator, errorKey } from "./i18n";
@@ -43,8 +49,7 @@ export function AutomationSettings({
   t: T;
   disabled: boolean;
 }) {
-  const [consent, setConsent] = useState(false),
-    [webhook, setWebhook] = useState(""),
+  const [webhook, setWebhook] = useState(""),
     [secret, setSecret] = useState<boolean | null>(null),
     [pending, setPending] = useState(false),
     [message, setMessage] = useState<Key | null>(null);
@@ -68,36 +73,6 @@ export function AutomationSettings({
           <Typography variant="body2" color="text.secondary">
             {t("automationHelp")}
           </Typography>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={draft.scheduleEnabled}
-                disabled={lock}
-                onChange={(_, on) => {
-                  if (on) setConsent(true);
-                  else
-                    setDraft((d) => ({
-                      ...d,
-                      scheduleEnabled: false,
-                      scheduleConsent: false,
-                    }));
-                }}
-              />
-            }
-            label={t("scheduleEnabled")}
-          />
-          <TextField
-            label={t("scheduleInterval")}
-            type="number"
-            value={draft.scheduleIntervalMinutes}
-            onChange={(e) =>
-              setDraft((d) => ({
-                ...d,
-                scheduleIntervalMinutes: Number(e.target.value),
-              }))
-            }
-            slotProps={{ htmlInput: { min: 5, max: 10080 } }}
-          />
           <TextField
             label={t("historyLimit")}
             type="number"
@@ -107,7 +82,6 @@ export function AutomationSettings({
             }
             slotProps={{ htmlInput: { min: 1, max: 200 } }}
           />
-          <Alert severity="info">{t("scheduleScopeHelp")}</Alert>
           <Typography variant="h6">{t("notificationsTitle")}</Typography>
           <Typography variant="body2">{t("notificationsHelp")}</Typography>
           <FormControlLabel
@@ -121,6 +95,21 @@ export function AutomationSettings({
               />
             }
             label={t("slackEnabled")}
+          />
+          <NotificationSeveritySettings
+            channel="slack"
+            value={draft.notificationSeverity?.slack}
+            language={saved.language}
+            disabled={lock}
+            onChange={(value) =>
+              setDraft((d) => ({
+                ...d,
+                notificationSeverity: {
+                  ...(d.notificationSeverity ?? defaultNotificationFilters()),
+                  slack: value,
+                },
+              }))
+            }
           />
           <TextField
             type="password"
@@ -210,31 +199,6 @@ export function AutomationSettings({
           )}
         </Stack>
       </CardContent>
-      <Dialog open={consent} onClose={() => setConsent(false)}>
-        <DialogTitle>{t("scheduleConsentTitle")}</DialogTitle>
-        <DialogContent>
-          <Typography>{t("scheduleConsentBody")}</Typography>
-          <Typography sx={{ mt: 2, overflowWrap: "anywhere" }}>
-            {draft.defaultTarget || t("target_required")}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConsent(false)}>{t("cancel")}</Button>
-          <Button
-            disabled={!draft.defaultTarget.trim()}
-            onClick={() => {
-              setDraft((d) => ({
-                ...d,
-                scheduleEnabled: true,
-                scheduleConsent: true,
-              }));
-              setConsent(false);
-            }}
-          >
-            {t("agreeSchedule")}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Card>
   );
 }
@@ -369,6 +333,7 @@ export function HistoryPage({ language }: { language: string }) {
                 </Alert>
               )}
               <Alert severity="info">{t("historyDiffHelp")}</Alert>
+              <CVSSLegend language={language} />
               <Box sx={{ overflowX: "auto" }}>
                 <Table>
                   <TableHead>
@@ -376,6 +341,7 @@ export function HistoryPage({ language }: { language: string }) {
                       {["packages", "vulnerabilityID", "status"].map((k) => (
                         <TableCell key={k}>{t(k as Key)}</TableCell>
                       ))}
+                      <TableCell>{severityCopy(language).title}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -392,6 +358,21 @@ export function HistoryPage({ language }: { language: string }) {
                         </TableCell>
                         <TableCell>{c.id}</TableCell>
                         <TableCell>{status(c.state)}</TableCell>
+                        <TableCell>
+                          <CVSSDetails
+                            language={language}
+                            assessment={
+                              detail.report.packages
+                                ?.find(
+                                  (p) =>
+                                    p.name === c.package &&
+                                    c.identity.startsWith(p.ecosystem + ":") &&
+                                    (c.versions ?? []).includes(p.version),
+                                )
+                                ?.findings?.find((f) => f.id === c.id)?.cvss
+                            }
+                          />
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

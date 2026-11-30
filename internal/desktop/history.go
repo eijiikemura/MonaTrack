@@ -25,16 +25,6 @@ func (s *Service) restoreHistory() {
 		s.historyProblem = "history_load_failed"
 		return
 	}
-	for scope, b := range db.Baselines {
-		s.lastSuccess[scope] = b.At
-	}
-	for _, r := range db.Records {
-		if r.ScheduleKey != "" && r.Status == "completed" {
-			if old := s.lastSuccess[r.ScheduleKey]; r.CompletedAt.After(old) {
-				s.lastSuccess[r.ScheduleKey] = r.CompletedAt
-			}
-		}
-	}
 	for _, r := range db.Records {
 		if r.Status == "completed" && r.Report != nil {
 			s.publishReport(r)

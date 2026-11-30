@@ -16,6 +16,10 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "@/api";
+import {
+  NotificationSeveritySettings,
+  defaultNotificationFilters,
+} from "./NotificationSeveritySettings";
 import type { Settings } from "./contracts";
 import { errorKey } from "./i18n";
 import type { Key } from "./i18n";
@@ -99,6 +103,21 @@ export function EmailSettings({
           />
         }
         label={t("emailEnabled")}
+      />
+      <NotificationSeveritySettings
+        channel="email"
+        value={draft.notificationSeverity?.email}
+        language={saved.language}
+        disabled={lock}
+        onChange={(value) =>
+          setDraft((d) => ({
+            ...d,
+            notificationSeverity: {
+              ...(d.notificationSeverity ?? defaultNotificationFilters()),
+              email: value,
+            },
+          }))
+        }
       />
       <TextField
         label={t("smtpHost")}

@@ -1,5 +1,5 @@
 # MonaTrack CLI notification configuration (no embedded secrets).
-# CVSS severity filters require the development changes in 0.5.3-dev or later.
+# CVSS severity filters require v0.5.3 or later.
 # For public v0.5.2, remove both severity blocks before using this example.
 schema_version: 1
 language: ja

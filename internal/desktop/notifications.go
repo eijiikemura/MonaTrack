@@ -89,7 +89,7 @@ func (s *Service) notifiers(settings Settings) []notification.Notifier {
 }
 func (s *Service) notifyRecord(ctx context.Context, record history.Record) {
 	settings := s.GetSettings()
-	manager := notification.Manager{Store: s.store, Notifiers: s.notifiers(settings), Conditions: settings.NotificationConditions, Language: settings.Language}
+	manager := notification.Manager{Store: s.store, Notifiers: s.notifiers(settings), Conditions: settings.NotificationConditions, Filters: settings.NotificationSeverity, Language: settings.Language}
 	for _, o := range manager.Deliver(ctx, record) {
 		if o.Status != "sent" {
 			s.setNotificationProblem(o.ErrorCode)
@@ -163,7 +163,7 @@ func (s *Service) SendTestNotification() ([]notification.Outcome, error) {
 	if e != nil {
 		return nil, errors.New("notification_history_failed")
 	}
-	m := notification.Manager{Store: s.store, Notifiers: list, Conditions: settings.NotificationConditions, Language: settings.Language}
+	m := notification.Manager{Store: s.store, Notifiers: list, Conditions: settings.NotificationConditions, Filters: settings.NotificationSeverity, Language: settings.Language}
 	return m.Deliver(ctx, r), nil
 }
 func (s *Service) setNotificationProblem(code string) {

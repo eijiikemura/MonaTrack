@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"monatrack/internal/history"
+	"monatrack/internal/severity"
 	"net/url"
 	"strings"
 	"time"
@@ -108,10 +109,10 @@ func (m Message) Render(detailed bool) (string, string) {
 		title := "MonaTrack Vulnerability Alert"
 		var text strings.Builder
 		if m.Language == "en" {
-			fmt.Fprintf(&text, "New findings: %d\nAffected assets: %d\n", events, len(names))
+			fmt.Fprintf(&text, "New findings in this notification: %d\nAffected assets: %d\n", events, len(names))
 		} else {
 			title = "MonaTrack 脆弱性診断通知"
-			fmt.Fprintf(&text, "新規検出件数: %d\n影響する管理対象: %d\n", events, len(names))
+			fmt.Fprintf(&text, "通知対象の新規検出件数: %d\n影響する管理対象: %d\n", events, len(names))
 		}
 		for _, g := range m.Groups {
 			_, body := g.Render(detailed)
@@ -141,7 +142,7 @@ func (m Message) Render(detailed bool) (string, string) {
 		if detailed {
 			fmt.Fprintf(&b, "診断対象: %s\n", m.Target)
 		}
-		fmt.Fprintf(&b, "新規検出した脆弱性: %d件\n", count)
+		fmt.Fprintf(&b, "通知対象の新規脆弱性: %d件\n", count)
 		if kind == "failure" {
 			fmt.Fprintf(&b, "診断エラー: %s\n", m.ErrorCode)
 		}
@@ -156,7 +157,7 @@ func (m Message) Render(detailed bool) (string, string) {
 		if detailed {
 			fmt.Fprintf(&b, "Target: %s\n", m.Target)
 		}
-		fmt.Fprintf(&b, "New vulnerabilities: %d\n", count)
+		fmt.Fprintf(&b, "New vulnerabilities in this notification: %d\n", count)
 		if kind == "failure" {
 			fmt.Fprintf(&b, "Diagnosis error: %s\n", m.ErrorCode)
 		}
@@ -174,9 +175,11 @@ func (m Message) Render(detailed bool) (string, string) {
 		fmt.Fprintf(&b, "\n%s", i.ID)
 		if detailed {
 			fmt.Fprintf(&b, " | %s %s", i.Package, strings.Join(i.Versions, ", "))
-			if i.Severity != "" {
-				fmt.Fprintf(&b, " | %s", i.Severity)
-			}
+		}
+		if i.Severity != "" {
+			fmt.Fprintf(&b, " | %s", i.Severity)
+		}
+		if detailed {
 			fmt.Fprintf(&b, "\n%s", i.URL)
 		}
 		b.WriteString("\n")
@@ -188,7 +191,14 @@ func (m Message) Render(detailed bool) (string, string) {
 	}
 	return title, b.String()
 }
-func makeMessage(r history.Record, changes []history.Change, language string) Message {
+func makeMessage(r history.Record, changes []history.Change, language string, lookup ...assessmentLookup) Message {
+	getAssessment := assessmentLookup(nil)
+	if len(lookup) > 0 {
+		getAssessment = lookup[0]
+	}
+	if getAssessment == nil {
+		getAssessment = newAssessmentLookup(r)
+	}
 	m := Message{AssetID: r.AssetID, AssetName: r.AssetName, ID: r.ID, Kind: "findings", Target: r.Source, At: r.CompletedAt, ErrorCode: r.ErrorCode, Language: language, Partial: r.Partial}
 	if r.Status == "failed" {
 		m.Kind = "failure"
@@ -211,19 +221,7 @@ func makeMessage(r history.Record, changes []history.Change, language string) Me
 			continue
 		}
 		item := Item{ID: c.ID, Package: c.Package, Versions: c.Versions, URL: "https://osv.dev/vulnerability/" + url.PathEscape(c.ID), New: c.State == "new"}
-		if r.Report != nil {
-			for _, row := range r.Report.Results {
-				for _, v := range row.Vulnerabilities {
-					if v.ID == c.ID {
-						parts := []string{}
-						for _, s := range v.Severity {
-							parts = append(parts, s.Type+": "+s.Score)
-						}
-						item.Severity = strings.Join(parts, "; ")
-					}
-				}
-			}
-		}
+		item.Severity = severity.Text(getAssessment(c))
 		m.Findings = append(m.Findings, item)
 	}
 	return m

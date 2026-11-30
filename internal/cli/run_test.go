@@ -90,3 +90,15 @@ func TestEmptyDocumentIsIncomplete(t *testing.T) {
 		t.Fatalf("exit %d: %s %s", code, &out, &errOut)
 	}
 }
+
+func TestCheckPrintsNumericCVSSWithoutChangingFindingExitCode(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"vulns":[{"id":"CVE-critical","severity":[{"type":"CVSS_V3","score":"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}]},{"id":"CVE-unknown"}]}`)
+	}))
+	defer s.Close()
+	var out, errOut bytes.Buffer
+	code := Run(context.Background(), []string{"check", "--sbom", "../../sample.spdx.json"}, &out, &errOut, &osv.Client{HTTP: s.Client(), URL: s.URL})
+	if code != 1 || !strings.Contains(out.String(), "CVSS 3.1 base 9.8 (Critical)") || !strings.Contains(out.String(), "CVSS: unavailable") {
+		t.Fatalf("code=%d %s %s", code, &out, &errOut)
+	}
+}

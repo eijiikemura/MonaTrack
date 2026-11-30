@@ -51,7 +51,6 @@ func main() {
 		},
 	}, nil, desktop.Integrations{DataDir: dataDir, EmailSecrets: platform.NewSMTPSecrets(path), Secrets: platform.NewSecrets(path), Notify: native.Send, RequestNotificationPermission: native.Request, DesktopAvailable: runtime.GOOS == "windows", Platform: runtime.GOOS})
 	app = application.New(application.Options{Name: "MonaTrack", Description: "Local SBOM and OSS vulnerability management", Services: []application.Service{application.NewService(service)}, Assets: application.AssetOptions{Handler: application.AssetFileServerFS(assets)}, OnShutdown: func() { service.ServiceShutdown(); native.Close() }, Mac: application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true}})
-	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) { service.StartScheduler() })
 	app.Event.OnApplicationEvent(events.Common.SystemWillSleep, func(*application.ApplicationEvent) { service.SystemWillSleep() })
 	app.Event.OnApplicationEvent(events.Common.SystemDidWake, func(*application.ApplicationEvent) { service.SystemDidWake() })
 	app.Window.NewWithOptions(application.WebviewWindowOptions{Title: "MonaTrack", Width: 1280, Height: 860, MinWidth: 960, MinHeight: 700, BackgroundColour: application.NewRGB(245, 247, 251), URL: "/"})

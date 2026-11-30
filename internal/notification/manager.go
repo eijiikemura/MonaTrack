@@ -18,6 +18,7 @@ type Manager struct {
 	Store      history.Store
 	Notifiers  []Notifier
 	Conditions Conditions
+	Filters    ChannelFilters
 	Language   string
 }
 
@@ -37,8 +38,13 @@ func (m Manager) Deliver(ctx context.Context, r history.Record) []Outcome {
 	if e != nil {
 		return []Outcome{{Status: "failed", ErrorCode: "notification_history_failed"}}
 	}
+	getAssessment := newAssessmentLookup(r)
 	for _, n := range m.Notifiers {
-		candidates := candidates(r, db, n.Name(), m.Conditions)
+		candidates, filterErr := m.filterCandidates(getAssessment, candidates(r, db, n.Name(), m.Conditions), n.Name())
+		if filterErr != nil {
+			results = append(results, Outcome{n.Name(), "failed", "notification_filter_invalid"})
+			continue
+		}
 		if len(candidates) == 0 {
 			continue
 		}
@@ -53,7 +59,7 @@ func (m Manager) Deliver(ctx context.Context, r history.Record) []Outcome {
 			cancel()
 			continue
 		}
-		result := n.Notify(channelCtx, makeMessage(r, claimed, m.Language))
+		result := n.Notify(channelCtx, makeMessage(r, claimed, m.Language, getAssessment))
 		cancel()
 		if result.Status != "sent" && result.Status != "failed" && result.Status != "unknown" {
 			result = Result{"unknown", "notification_delivery_uncertain"}

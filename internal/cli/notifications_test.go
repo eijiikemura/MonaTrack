@@ -20,7 +20,7 @@ func (q fixedQuerier) Query(context.Context, osv.Query) ([]osv.Vulnerability, er
 	if q.fail {
 		return nil, fmt.Errorf("DO-NOT-LOG-ME")
 	}
-	return []osv.Vulnerability{{ID: "GHSA-demo"}}, nil
+	return []osv.Vulnerability{{ID: "GHSA-demo", Severity: []osv.Severity{{Type: "CVSS_V3", Score: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}}}}, nil
 }
 func TestCLINotificationExitHistoryAndSecrets(t *testing.T) {
 	dir := t.TempDir()
@@ -82,3 +82,24 @@ func TestCorruptHistoryFailsBeforeQueriesAndPartialExit(t *testing.T) {
 type cleanQuerier struct{}
 
 func (cleanQuerier) Query(context.Context, osv.Query) ([]osv.Vulnerability, error) { return nil, nil }
+
+type lowSeverityQuerier struct{}
+
+func (lowSeverityQuerier) Query(context.Context, osv.Query) ([]osv.Vulnerability, error) {
+	return []osv.Vulnerability{{ID: "GHSA-low", Severity: []osv.Severity{{Type: "CVSS_V3", Score: "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N"}}}}, nil
+}
+func TestCLICriticalFilterDoesNotSendLowOrReadSecret(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	if e := os.WriteFile(p, []byte("notifications:\n  slack:\n    enabled: true\n    severity:\n      levels: [critical]\n    webhook: {env: MONATRACK_MISSING_FILTER_TEST_SECRET}\n"), 0600); e != nil {
+		t.Fatal(e)
+	}
+	t.Setenv("MONATRACK_MISSING_FILTER_TEST_SECRET", "")
+	var out, err bytes.Buffer
+	if code := Run(context.Background(), []string{"check", "--sbom", "../../sample.spdx.json", "--config", p, "--notify"}, &out, &err, lowSeverityQuerier{}); code != 1 {
+		t.Fatal(code, err.String())
+	}
+	db, e := (history.Store{Dir: p + ".data"}).Read(context.Background())
+	if e != nil || len(db.Deliveries) != 0 || len(db.Baselines) == 0 || !strings.Contains(out.String(), "Low") {
+		t.Fatal("filter changed diagnosis or reserved a notification", e, out.String())
+	}
+}
