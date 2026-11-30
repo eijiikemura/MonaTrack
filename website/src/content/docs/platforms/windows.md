@@ -27,6 +27,14 @@ Use a quoted absolute path if the executable or file path contains spaces. The C
 
 Create a Task Scheduler task only if desired. Use the full executable path, pass arguments separately, select the intended normal user and ensure that user's `data_dir` and secret references are accessible non-interactively. Test the exact task context. MonaTrack does not automatically register the task or install a Windows service.
 
-GUI scheduling requires the GUI to stay open; minimizing is allowed. Recollect system inventory after changes. Configure Windows desktop alerts in GUI settings and OS notification permissions. CLI notification channels are Slack/SMTP, not desktop alerts.
+GUI scheduling has been removed. Recurring checks run the CLI through Task Scheduler. Recollect system inventory after changes. Configure Windows desktop alerts in GUI settings and OS notification permissions. CLI notification channels are Slack/SMTP, not desktop alerts.
 
 Data defaults to `%LOCALAPPDATA%\MonaTrack`. Verify behavior under your corporate CA/proxy, ACL policy, WebView2 version and sleep/resume requirements before operational deployment.
+
+### Example task action
+
+- Program: `C:\Tools\MonaTrack\monatrack.exe` (adjust to your CLI location)
+- Arguments: `check --system --config "C:\MonaTrack\config.yaml" --timeout 10m --notify --json`
+- Start in: `C:\MonaTrack`
+
+Choose a trigger such as daily and avoid overlapping runs. Secrets must be available non-interactively to the task's user through environment variables or protected files. For a saved SBOM, replace `--system` with `--sbom "C:\MonaTrack\app.spdx.json"`. Exit code 1 means actionable findings, 3 means incomplete matching, 2 means execution failure, with 4 added for notification failure. Arrange result/log storage as needed.

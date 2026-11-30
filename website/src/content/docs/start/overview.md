@@ -23,7 +23,7 @@ MonaTrack is a local application for collecting software inventories, generating
 2. **Diagnose:** explicitly start a check. MonaTrack sends supported package names, versions and ecosystems to OSV.dev. An internet connection is needed for this step.
 3. **Review:** distinguish actionable findings, held findings, unmatched packages and collection gaps. Retain history and response decisions with the relevant asset.
 
-An SBOM is a snapshot. A newer diagnosis time does not mean the installed software was collected again. Use `check --system` for fresh collection on each CLI run; the GUI timer checks saved SBOMs.
+An SBOM is a snapshot. A newer diagnosis time does not mean the installed software was collected again. Use `check --system` for fresh collection on each CLI run. GUI checks start manually; recurring checks use the CLI.
 
 ## GUI or CLI?
 

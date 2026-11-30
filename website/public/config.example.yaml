@@ -1,4 +1,6 @@
 # MonaTrack CLI notification configuration (no embedded secrets).
+# CVSS severity filters require the development changes in 0.5.3-dev or later.
+# For public v0.5.2, remove both severity blocks before using this example.
 schema_version: 1
 language: ja
 # Relative paths are resolved from this configuration file's directory.
@@ -11,10 +13,18 @@ notifications:
     success: false
   slack:
     enabled: false
+    severity:
+      # 9+: [critical]; 7+: [critical, high]; 4+: [critical, high, medium]
+      levels: [critical, high, medium, low] # critical only: [critical]; no scores: []
+      include_unknown: false # CVSS unavailable is not score 0.0
     webhook:
       env: MONATRACK_SLACK_WEBHOOK
   email:
     enabled: false
+    severity:
+      # 9+: [critical]; 7+: [critical, high]; 4+: [critical, high, medium]
+      levels: [critical, high, medium, low]
+      include_unknown: false # select none explicitly to notify score 0.0
     smtp:
       host: smtp.example.com
       port: 587

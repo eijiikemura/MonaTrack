@@ -36,7 +36,7 @@ Playwrightは4328番のローカル静的サーバーをテスト中だけ起動
 - `scripts/verify-site.mjs`: 全HTMLの内部リンク・画像・フラグメント・言語別ページ・Pagesのbase・検索・sitemap検証。
 - `public/`: 原本と同じSVG、LICENSE、CLI設定・SBOM例、説明用のGUI画像。
 
-ガイドは「はじめに」「機能別」「利用シーン別」「OS別」「リファレンス」。Coreの実装と照合して記載しています。PC構成の完全収集・RPMのOSV照合・Macのシステム収集・遠隔収集・CycloneDX・GUIタイマーでのシステム再収集を対応済みとして案内しません。
+ガイドは「はじめに」「機能別」「利用シーン別」「OS別」「リファレンス」。Coreの実装と照合して記載しています。PC構成の完全収集・RPMのOSV照合・Macのシステム収集・遠隔収集・CycloneDX・GUIの自動定期診断を対応済みとして案内しません。
 
 編集時は同じslugの英語・日本語を両方更新し、`src/navigation.mjs`と揃えてください。`npm run check`が未翻訳や不足ページを検査します。コード・コンポーネントにはCopyright/SPDXヘッダーを、Markdownはfrontmatterの後へコメントを付けます。
 
@@ -98,3 +98,8 @@ PUBLIC_SITE_URL=https://docs.example.com PUBLIC_BASE_PATH='' npm run build
 - [GitHub Pagesのカスタムworkflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 - [ワークフローのイベントとGITHUB_TOKENによる連鎖制限](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow)
 - [Starlightの国際化](https://starlight.astro.build/guides/i18n/)
+
+
+## 通知重大度・CLI定期実行の案内（2026-12-01）
+
+LPと日英ガイドにメール/SlackのCVSSカテゴリ（9+/7+/4+、既定0.1以上）と、GUI定期診断の廃止・CLIのOSスケジューラー実行を掲載。公開v0.5.2との違いはDevelopmentNoteで明記し、未配布機能を公開済みと案内しない。Pagesをmainから手動更新するときはworkflow_dispatchのrelease_versionへ現在の配布版を渡す。新しいアプリのリリース公開時は従来どおりタグの版が渡される。

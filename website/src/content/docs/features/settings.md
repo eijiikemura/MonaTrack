@@ -8,7 +8,7 @@ GUI settings and CLI configuration use different schemas. Sharing a `data_dir` s
 
 ## GUI settings
 
-Configure language, theme, default target/exclusions, scan/check timeouts and scan limits. Save to apply settings to subsequent operations. The GUI supports timeouts of 1–3600 seconds, history limits of 1–200 and scheduling intervals of 5–10080 minutes. Use the dedicated notification settings for Slack, SMTP and desktop alerts.
+Configure language, theme, default target/exclusions, scan/check timeouts and scan limits. Save to apply settings to subsequent operations. The GUI supports timeouts of 1–3600 seconds, history limits of 1–200. GUI scheduling has been removed; use the CLI with cron or Task Scheduler for recurring checks. Use the dedicated notification settings for Slack, SMTP and desktop alerts.
 
 The right-hand **Network and storage** card explains network/storage behavior; license information is available under **Help**. Progress and cancellation appear in the main job panel, not a top-right ready badge.
 

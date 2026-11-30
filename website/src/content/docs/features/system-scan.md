@@ -38,6 +38,6 @@ monatrack check --system --config config.yaml --timeout 10m --json
 
 ## GUI
 
-Open **Folder scan** and choose **Collect installed software on this PC**. Read collection issues, export if needed, and use the diagnosis action with network consent. The button is disabled on unsupported systems. GUI scheduling does not automatically refresh system inventory; collect again after installations or upgrades.
+Open **Folder scan** and choose **Collect installed software on this PC**. Read collection issues, export if needed, and use the diagnosis action with network consent. The button is disabled on unsupported systems. GUI checks are manual; collect again after installations or upgrades. Schedule the CLI `check --system` command for recurring fresh inventory.
 
 See [platform guides](../../platforms/windows/) and [result interpretation](../../features/diagnosis/).

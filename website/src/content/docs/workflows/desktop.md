@@ -18,9 +18,9 @@ Windows registration can identify an installed application without identifying a
 
 ## Keep a recurring review
 
-In **Settings**, enable scheduling only after reviewing its network consent and interval. Scheduling runs while the GUI is open, continues when minimized and stops when closed. Sleep pauses work; the next due check is reconsidered after waking. It does not install a Windows service or automatically register Task Scheduler.
+Run recurring CLI checks from cron, Windows Task Scheduler or another OS scheduler. GUI scheduling has been removed; launch, minimization and waking do not start a diagnosis. Old enabled schedule settings are ignored and removed when saving. Notification settings, SBOMs and diagnosis history are retained.
 
-The GUI timer checks saved SBOMs. After software installation, removal or upgrades, collect again. For a recurring fresh system collection outside the GUI, use [the CLI scheduling workflow](../../workflows/server/).
+See [Windows Task Scheduler](../../platforms/windows/) or [Linux CLI scheduling](../../workflows/server/). Use `check --system` for fresh system collection, or `check --sbom` / registered assets with `check --all` for saved SBOMs. Start GUI checks manually and recollect after configuration changes.
 
 ## Act on results
 

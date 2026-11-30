@@ -35,3 +35,22 @@ The SCALIBR converter also adds an aggregate `main` package without a matching p
 ## Errors and evidence
 
 The client supports timeouts, bounded retries and pagination. A timeout or API failure is not a clean diagnosis. Retain the failed history record, inspect the error code and rerun once the cause is corrected. A completed check with no actionable findings only means none were found within the matched scope, with held findings excluded.
+
+## CVSS base scores and colors
+
+MonaTrack calculates CVSS 2.0, 3.0, 3.1 and 4.0 base scores locally from vectors provided by OSV. No additional NVD query or account is required.
+
+| Score | Severity | Color and guidance |
+| --- | --- | --- |
+| 9.0–10.0 | Critical | Red; prompt remediation required |
+| 7.0–8.9 | High | Orange; high-priority remediation |
+| 4.0–6.9 | Medium | Yellow; plan according to your situation |
+| 0.1–3.9 | Low | Blue; limited impact, review recommended |
+| 0.0 | None | Gray; no CVSS severity |
+| Missing, invalid or unsupported | Unavailable | Never treated as zero |
+
+The package table shows the highest score among visible findings. Individual details include the version, assessment source and original vector. Expand **All assessments** to review alternative assessments. For each vulnerability, the latest CVSS version takes precedence, with the maximum score within that version. Package-specific assessments are used for the matching package.
+
+CVSS 4.0 scores also use base metrics, without Threat or Environmental modifiers. CLI output and notifications use the same calculation. Stored raw vectors can be recalculated for history; missing historical data is not invented. Deferred findings are excluded from the normal table score and included only when explicitly shown.
+
+A zero score or zero findings does not guarantee safety or resolution. Colors represent CVSS severity; consider your deployment and actual impact when prioritizing remediation.

@@ -55,3 +55,21 @@ test('contact routing is visible on the LP and available in both languages',asyn
  await page.screenshot({path:'../bin/validation/website-contact-ja.png',fullPage:true,animations:'disabled'});
  await page.locator('starlight-lang-select select').first().selectOption({label:'English'});await expect(page).toHaveURL(new RegExp(base+'/start/contact/$'));await expect(page.getByRole('heading',{level:1})).toHaveText('Contact & support');
 });
+
+test('Notification thresholds and CLI-only scheduling are explained in both languages',async({page})=>{
+ for(const locale of ['ja','en']){
+  const ja=locale==='ja';await page.goto(ja?'ja/':'');
+  const updates=page.locator('.feature-updates');
+  await expect(updates).toContainText(ja?'既定は0.1以上':'default is 0.1+');
+  await expect(updates).toContainText(ja?'タスクスケジューラ':'Task Scheduler');
+  await expect(updates.locator('.development-note')).toContainText('v0.5.2');
+  await updates.getByRole('link',{name:ja?/必要な重大度だけを通知/:/Notify only the severities/}).click();
+  const main=page.locator('main');
+  await expect(main).toContainText(ja?'7.0以上（重要 / High）':'7.0+ (High)');
+  await expect(main).toContainText(ja?'4.0以上（警告 / Medium）':'4.0+ (Medium)');
+  await expect(main.locator('.development-note')).toContainText(ja?'現在の公開配布版v0.5.2':'current public v0.5.2');
+  await page.goto(ja?'ja/workflows/desktop/':'workflows/desktop/');
+  await expect(main).toContainText(ja?'GUIの定期診断機能は廃止':'GUI scheduling has been removed');
+  await expect(main).toContainText('check --system');
+ }
+});
