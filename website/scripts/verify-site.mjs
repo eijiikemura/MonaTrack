@@ -11,6 +11,12 @@ function anchors(file){if(!ids.has(file))ids.set(file,new Set([...readFileSync(f
 const base=SITE.base.replace(/\/$/,'');
 for(const file of html){
  const text=readFileSync(file,'utf8');
+ // Google's ownership file is a plain-text .html asset, not a site page.
+ const relativeFile=relative(root,file);
+ if(/^google[a-f0-9]{16}\.html$/.test(relativeFile)){
+  if(text.trim()!==`google-site-verification: ${relativeFile}`)errors.push(`Invalid Google verification asset: ${relativeFile}`);
+  continue;
+ }
  const current=SITE.origin+base+'/'+relative(root,file).replace(/index\.html$/,'');
  for(const match of text.matchAll(/\b(?:href|src)=(['"])(.*?)\1/g)){
   const value=match[2].replace(/&amp;/g,'&');if(!value||/^(data:|mailto:|tel:)/i.test(value))continue;
