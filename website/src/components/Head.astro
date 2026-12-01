@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import GoogleTagManager from './GoogleTagManager.astro';
 import { SITE } from '../site.mjs';
+const sitemapURL = SITE.origin+SITE.base.replace(/\/$/,'')+'/sitemap.xml';
 const missing = Astro.locals.starlightRoute.entry.id === '404';
 const head = Astro.locals.starlightRoute.head
  .filter(item => !(missing && item.tag === 'link' && item.attrs?.rel === 'alternate'))
+ .map(item => item.tag === 'link' && item.attrs?.rel === 'sitemap' ? {...item,attrs:{...item.attrs,href:sitemapURL}} : item)
  .map(item => missing && item.tag === 'link' && item.attrs?.rel === 'canonical'
  ? {...item,attrs:{...item.attrs,href:SITE.origin+SITE.base.replace(/\/$/,'')+'/404.html'}} : item);
 ---

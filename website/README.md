@@ -110,3 +110,12 @@ LPと日英ガイドにメール/SlackのCVSSカテゴリ（9+/7+/4+、既定0.1
 利用者指定のコンテナ `GTM-PL63ZXNG` を `src/components/GoogleTagManager.astro` から全ページ共通のheadへ読み込みます。production buildのみ有効で、開発サーバーでは読み込みません。指定されたgtag初期化を保持し、スクリプト取得前にdataLayerとGTM起動イベントを用意します。GTM側のGoogle Analyticsタグ・トリガーの設定/公開は別途必要です。GA4の測定IDを推測して追加しません。
 
 ブラウザテストでは外部通信を遮断し、GTMローダーはローカルのスタブで応答します。初期化順と全ページ1回の読込を検証し、テスト操作を実アクセス解析へ送りません。日英プライバシーガイドに計測について記載しています。アプリ配布物にはこのタグを追加していません。
+
+
+## Search Console用サイトマップ
+
+MonaBaseと同じ最小XML形式の独立した`sitemap.xml`を、`src/pages/sitemap.xml.ts`で生成します。`npm run build`（リリース時・手動Pages公開時を含む）ごとに、ナビゲーション原本から日英LPと全ガイドの絶対URLを再生成します。ビルド後のverify-siteは全URLとの一致・重複なし・実ページの存在を検証します。現在は50URLで、404とGoogle所有権確認ファイルは含めません。
+
+提出URL: https://eijiikemura.github.io/MonaTrack/sitemap.xml
+
+Search ConsoleのURLプレフィックスが`https://eijiikemura.github.io/MonaTrack/`なら入力名は`sitemap.xml`です。`https://eijiikemura.github.io/`なら`MonaTrack/sitemap.xml`になります。入力欄の先頭URLと合わせて確認してください。独立XMLなので子ファイルの登録は不要です。公開時にはHTTP成功、application/xml、XML解析、収録URLを確認します。Google側の受理・インデックス登録は別途Search Consoleで確認してください。

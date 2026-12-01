@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {test,expect} from '@playwright/test';
 import {SITE} from '../../src/site.mjs';
+import {groups} from '../../src/navigation.mjs';
 const base=SITE.base.replace(/\/$/,'');
 const errors:string[]=[];
 test.beforeEach(async({page})=>{errors.length=0;page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',route=>{const url=route.request().url();
@@ -86,4 +87,24 @@ test('GTM is loaded once per localized page after its data layer is ready',async
  }
  await expect(page.locator('main')).toContainText('Google Tag Manager');
  await expect(page.locator('main')).toContainText('Cookie');
+});
+
+test('Standalone sitemap is served as minimal XML and linked from localized pages',async({page,request})=>{
+ const response=await request.get('sitemap.xml');expect(response.status()).toBe(200);
+ expect(response.headers()['content-type']).toContain('application/xml');
+ const xml=await response.text();expect(xml).not.toContain('sitemapindex');expect(xml).not.toContain('xhtml:');
+ await page.goto('ja/');
+ const parsed=await page.evaluate(xml=>{
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  return {error:!!doc.querySelector('parsererror'),root:doc.documentElement.localName,namespace:doc.documentElement.namespaceURI,urls:[...doc.getElementsByTagName('loc')].map(el=>el.textContent)};
+ },xml);
+ expect(parsed.error).toBe(false);expect(parsed.root).toBe('urlset');expect(parsed.namespace).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
+ const expectedCount=2*(1+groups.flatMap(group=>group.pages).length);
+ expect(parsed.urls).toHaveLength(expectedCount);expect(new Set(parsed.urls).size).toBe(expectedCount);
+ expect(parsed.urls).toContain(SITE.origin+base+'/');expect(parsed.urls).toContain(SITE.origin+base+'/ja/');
+ expect(parsed.urls.every(url=>url?.startsWith(SITE.origin+base+'/')&&!url.includes('404')&&!url.includes('googlee78'))).toBe(true);
+ for(const route of ['ja/','features/notifications/']){
+  await page.goto(route);await expect(page.locator('link[rel="sitemap"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="sitemap"]')).toHaveAttribute('href',SITE.origin+base+'/sitemap.xml');
+ }
 });

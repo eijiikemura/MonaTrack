@@ -43,6 +43,24 @@ for(const locale of ['en','ja'])for(const slug of ['',...groups.flatMap(g=>g.pag
  if(!existsSync(join(root,path,'index.html')))errors.push(`Missing locale page: ${locale}/${slug}`);
 }
 if(!existsSync(join(root,'pagefind/pagefind.js')))errors.push('Search index missing');
-if(!existsSync(join(root,'sitemap.xml')))errors.push('Sitemap missing');
+const sitemapFile=join(root,'sitemap.xml');
+if(!existsSync(sitemapFile))errors.push('Sitemap missing');
+else {
+ const sitemap=readFileSync(sitemapFile,'utf8');
+ const entries=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ const expected=['en','ja'].flatMap(locale=>['',...groups.flatMap(g=>g.pages.map(([slug])=>slug))].map(slug=>new URL(sitePath(locale,slug),SITE.origin).href));
+ if(!sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n') || !sitemap.endsWith('\n</urlset>\n'))errors.push('Invalid standalone sitemap format');
+ if(new Set(entries).size!==entries.length)errors.push('Duplicate sitemap URL');
+ if(JSON.stringify([...entries].sort())!==JSON.stringify([...expected].sort()))errors.push('Standalone sitemap does not match all localized pages');
+ // Only the minimal url/loc entries are accepted; no index or alternate extensions.
+ const body=sitemap.split('\n').slice(2,-2).join('\n');
+ if(body!==entries.map(location=>`  <url>\n    <loc>${location}</loc>\n  </url>`).join('\n'))errors.push('Unexpected content in standalone sitemap');
+ for(const entry of entries){
+  const url=new URL(entry);
+  const relativePath=url.pathname.slice(base.length).replace(/^\//,'');
+  if(!existsSync(join(root,relativePath,'index.html')))errors.push(`Missing sitemap page: ${entry}`);
+ }
+ console.log(`Verified standalone sitemap.xml: ${entries.length} canonical URLs without child sitemaps.`);
+}
 if(errors.length){console.error(errors.join('\n'));process.exit(1)}
 console.log(`Verified ${html.length} HTML pages: links, assets, fragments, bilingual routes, Pages base, local search, sitemap and GTM initialization.`);
